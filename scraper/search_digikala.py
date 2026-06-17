@@ -1,0 +1,301 @@
+"""
+Digikala Search Scraper - High-Performance API-driven Implementation.
+Uses the verified /discovery/api/v1/search endpoint from Digikala Desktop.
+"""
+
+import os
+import sys
+
+# =========================================================================
+# بخش تصحیح مسیر برای شناسایی فایل config.py در سطح ریشه پروژه
+# =========================================================================
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+if parent_dir not in sys.path:
+    sys.path.insert(0, parent_dir)
+# =========================================================================
+
+import json
+import logging
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from dotenv import load_dotenv
+
+# بررسی دسترسی به کتابخانه اختیاری دیتابیس
+try:
+    from pymongo import MongoClient
+    HAS_PYMONGO = True
+except ImportError:
+    HAS_PYMONGO = False
+
+# ایمپورت کردن تنظیمات از پوشه ریشه پروژه
+from config import OUTPUT_DIR, LOG_DIR
+
+# تنظیم لاگر استاندارد پروژه
+logger = logging.getLogger("digikala_search")
+
+
+def setup_search_logging():
+    """تنظیمات اولیه ثبت گزارش (لاگ) سیستم"""
+    os.makedirs(LOG_DIR, exist_ok=True)
+    if not logger.handlers:
+        logging.basicConfig(
+            level=logging.INFO,
+            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            handlers=[
+                logging.FileHandler(os.path.join(LOG_DIR, f"digikala_search_{datetime.now().strftime('%Y%m%d')}.log"), encoding='utf-8'),
+                logging.StreamHandler()
+            ]
+        )
+
+
+class DigikalaSearchScraper:
+    def __init__(self):
+        setup_search_logging()
+        load_dotenv()
+        
+        self.site_name = "digikala"
+        self.output_dir = OUTPUT_DIR
+        os.makedirs(self.output_dir, exist_ok=True)
+        
+        # مشخصات اتصال به MongoDB
+        self.mongo_uri = os.getenv("MONGO_URI")
+        self.db_name = "yadakchi_scraper_db"
+        
+        logger.info("اسکرپر موتور جستجوی API دیجی‌کالا با موفقیت راه‌اندازی شد.")
+
+    def save_to_mongodb(self, data: list, collection_name: str):
+        """ذخیره تفاضلی داده‌ها در دیتابیس MongoDB"""
+        if not HAS_PYMONGO:
+            logger.warning("کتابخانه pymongo نصب نیست. فرآیند ذخیره در MongoDB نادیده گرفته شد.")
+            return
+
+        if not self.mongo_uri:
+            logger.warning("آدرس اتصال به دیتابیس (MONGO_URI) تعریف نشده است. عملیات ذخیره دیتابیس لغو شد.")
+            return
+
+        try:
+            client = MongoClient(self.mongo_uri, serverSelectionTimeoutMS=5000)
+            db = client[self.db_name]
+            collection = db[collection_name]
+            client.server_info()
+            
+            inserted_count = 0
+            updated_count = 0
+            price_changes_count = 0
+            current_time_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            
+            for item in data:
+                existing_item = collection.find_one({"url": item["url"]})
+                
+                if existing_item:
+                    old_price = existing_item.get("cleaned_price", 0)
+                    new_price = item.get("cleaned_price", 0)
+                    
+                    update_data = {
+                        "title": item["title"],
+                        "raw_price": item["raw_price"],
+                        "cleaned_price": new_price,
+                        "last_checked": current_time_str,
+                        "source": self.site_name,
+                        "product_id": item.get("product_id")
+                    }
+                    
+                    if old_price != new_price and new_price > 0:
+                        price_history_entry = {
+                            "price": old_price,
+                            "date": existing_item.get("last_checked", current_time_str)
+                        }
+                        collection.update_one(
+                            {"url": item["url"]},
+                            {
+                                "$set": update_data,
+                                "$push": {"price_history": price_history_entry}
+                            }
+                        )
+                        price_changes_count += 1
+                        logger.info(f"تغییر قیمت رصد شد: '{item['title'][:40]}' -> از {old_price:,} به {new_price:,}")
+                    else:
+                        collection.update_one(
+                            {"url": item["url"]},
+                            {"$set": update_data}
+                        )
+                        updated_count += 1
+                else:
+                    new_item = {
+                        "title": item["title"],
+                        "raw_price": item["raw_price"],
+                        "cleaned_price": item["cleaned_price"],
+                        "url": item["url"],
+                        "product_id": item.get("product_id"),
+                        "source": self.site_name,
+                        "query": item.get("query", ""),
+                        "last_checked": current_time_str,
+                        "price_history": [],
+                        "created_at": current_time_str
+                    }
+                    
+                    collection.insert_one(new_item)
+                    inserted_count += 1
+            
+            logger.info(f"پایش تفاضلی دیتابیس پایان یافت. [جدید: {inserted_count}] [بروزرسانی: {updated_count}] [تغییر قیمت: {price_changes_count}]")
+            client.close()
+            
+        except Exception as e:
+            logger.error(f"خطا در پایش تفاضلی MongoDB: {e}")
+
+    def scrape_products(self, query: str, max_results: int = 500) -> list:
+        """
+        جستجوی داینامیک و هوشمند محصولات از وب‌سرویس دیجی‌کالا تا زمان اتمام نتایج یا تکمیل سقف درخواستی
+        """
+        extracted_data = []
+        logger.info(f"درخواست جستجو به API دیجی‌کالا برای عبارت: '{query}' (سقف درخواستی: {max_results} کالا)")
+        
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "fa,en;q=0.9",
+            "Origin": "https://www.digikala.com",
+            "Referer": "https://www.digikala.com/"
+        }
+        
+        encoded_query = urllib.parse.quote(query)
+        page = 1
+        total_available = None
+        
+        while True:
+            # آدرس دریافتی از شبکه وب‌سرویس دیجی‌کالا
+            api_url = f"https://api.digikala.com/discovery/api/v1/search/?page={page}&q={encoded_query}"
+            
+            logger.info(f"فراخوانی صفحه {page} از API دیجی‌کالا...")
+            
+            try:
+                req = urllib.request.Request(api_url, headers=headers)
+                with urllib.request.urlopen(req, timeout=15) as response:
+                    if response.status == 200:
+                        response_body = json.loads(response.read().decode('utf-8'))
+                        
+                        # باز کردن ساختار داده برگشتی دیجی‌کالا
+                        data_payload = response_body.get("data", {})
+                        
+                        # محاسبه تعداد کل محصولات موجود در دیجی‌کالا برای این عبارت
+                        if total_available is None:
+                            pager = data_payload.get("pager", {})
+                            total_available = pager.get("total_items", 0)
+                            logger.info(f"تعداد کل کارهای موجود در دیجی‌کالا برای این عبارت: {total_available:,} کالا")
+                            if total_available == 0:
+                                break
+                        
+                        products = data_payload.get("products", [])
+                        if not products:
+                            logger.info("صفحات نتایج دیجی‌کالا به پایان رسید.")
+                            break
+                            
+                        logger.info(f"تعداد {len(products)} کالا از صفحه {page} دریافت شد.")
+                        
+                        for item in products:
+                            # خروج در صورت رسیدن به سقف درخواستی کاربر
+                            if len(extracted_data) >= max_results:
+                                logger.info(f"سقف تعداد کارهای درخواستی دیجی‌کالا ({max_results}) تکمیل گردید.")
+                                break
+                                
+                            title = item.get("title_fa")
+                            if not title:
+                                continue
+                                
+                            # استخراج شناسه عددی کالا dkp
+                            product_id = item.get("id")
+                            if not product_id:
+                                continue
+                                
+                            # استخراج قیمت از اولین تنوع فعال و تبدیل ریال دیجی‌کالا به تومان
+                            default_variant = item.get("default_variant") or {}
+                            price_struct = default_variant.get("price") or {}
+                            selling_price_rial = price_struct.get("selling_price", 0)
+                            
+                            cleaned_price = selling_price_rial // 10
+                            
+                            # نادیده گرفتن کالاهای ناموجود
+                            if cleaned_price == 0:
+                                continue
+                                
+                            raw_price = f"{cleaned_price:,} تومان"
+                            
+                            # استخراج آدرس یکتا و سئوشده کالا
+                            uri_path = item.get("url", {}).get("uri")
+                            if uri_path:
+                                full_url = f"https://www.digikala.com{uri_path}"
+                            else:
+                                full_url = f"https://www.digikala.com/product/dkp-{product_id}/"
+                            
+                            extracted_data.append({
+                                "title": title,
+                                "raw_price": raw_price,
+                                "cleaned_price": cleaned_price,
+                                "url": full_url,
+                                "product_id": str(product_id),
+                                "query": query.strip().lower()
+                            })
+                            
+                        # بررسی شرط پایان بر اساس سقف درخواستی کاربر
+                        if len(extracted_data) >= max_results:
+                            break
+                            
+                        # بررسی شرط پایان بر اساس کل کارهای پایش شده دیجی‌کالا
+                        if len(extracted_data) >= total_available:
+                            logger.info("تمامی کارهای موجود در دیجی‌کالا پایش شد.")
+                            break
+                            
+                        page += 1
+                    else:
+                        logger.error(f"خطای ارتباط با سرور دیجی‌کالا: کد وضعیت {response.status}")
+                        break
+                        
+            except Exception as e:
+                logger.error(f"خطا در فراخوانی وب‌سرویس دیجی‌کالا در صفحه {page}: {e}")
+                break
+                
+        # ذخیره خروجی‌ها
+        if extracted_data:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            
+            # ذخیره فایل JSON محلی
+            json_file = os.path.join(self.output_dir, f"digikala_search_{timestamp}.json")
+            with open(json_file, "w", encoding="utf-8") as f:
+                json.dump(extracted_data, f, ensure_ascii=False, indent=2)
+            logger.info(f"نتایج نهایی جستجوی دیجی‌کالا ({len(extracted_data)} محصول) ذخیره شد: {json_file}")
+            
+            # ذخیره فایل CSV به کمک Pandas (در صورت وجود)
+            try:
+                import pandas as pd
+                df = pd.DataFrame(extracted_data)
+                csv_file = os.path.join(self.output_dir, f"digikala_search_{timestamp}.csv")
+                df.to_csv(csv_file, index=False, encoding="utf-8-sig")
+                logger.info(f"خروجی فایل CSV ثبت شد: {csv_file}")
+            except ImportError:
+                pass
+            
+            # ذخیره تغییرات به صورت تفاضلی در پایگاه داده
+            self.save_to_mongodb(extracted_data, "digikala_search_results")
+        else:
+            logger.warning("پاسخ وب‌سرویس دیجی‌کالا خالی بود.")
+            
+        return extracted_data
+
+
+if __name__ == "__main__":
+    # تعریف کلمات کلیدی پیش‌فرض برای پایش انبوه
+    queries_to_crawl = ["لنت پراید", "گوشی شیائومی"]
+    
+    # دریافت کلمه کلیدی منفرد از آرگومان ترمینال در صورت وجود
+    if len(sys.argv) > 1:
+        queries_to_crawl = [" ".join(sys.argv[1:])]
+        
+    scraper = DigikalaSearchScraper()
+    
+    for idx, single_query in enumerate(queries_to_crawl, 1):
+        print(f"\n({idx}/{len(queries_to_crawl)}) شروع پایش کلمه در دیجی‌کالا: {single_query}")
+        # پایش داینامیک تا سقف ۵۰۰ محصول برای هر کلمه کلیدی
+        results = scraper.scrape_products(single_query, max_results=500)
+        print(f"نتیجه: {len(results)} محصول با موفقیت ذخیره شد.")

@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+ 
+  api_service:
+    build: .
+    container_name: scraper_api_container
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://mongodb_container:27017/yadakchi_scraper_db
+    depends_on:
+      - mongodb_service
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+
+
+  mongodb_service:
+    image: mongo:6.0
+    container_name: mongodb_container
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_db_data:/data/db
+
+volumes:
+  mongo_db_data:

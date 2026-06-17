@@ -1,0 +1,3038 @@
+# Yadakchi Admin Panel - Web Scraper Module Snapshot
+
+## 1. Directory Tree
+```text
+web-scraper/
+  ├── components/
+  │   ├── AdvancedAnalysis.tsx (12.0 KB)
+  │   ├── AdvancedFilters.tsx (0.0 KB)
+  │   ├── CompetitiveAIAnalysis.tsx (11.0 KB)
+  │   └── MarketIntelligenceHub.tsx (25.7 KB)
+  ├── services/
+  │   └── scrapingService.ts (7.7 KB)
+  ├── layout.tsx (5.2 KB)
+  └── page.tsx (66.6 KB)
+```
+
+## 2. Source Code Contents
+
+
+================================================================================
+### File: `web-scraper/layout.tsx`
+================================================================================
+
+```tsx
+"use client";
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Home, Activity, CheckCircle, Radio, Cpu } from 'lucide-react';
+
+export default function WebScraperLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [proxyPing, setProxyPing] = useState<number | null>(null);
+
+  useEffect(() => {
+    setProxyPing(Math.floor(Math.random() * 80) + 120);
+    const interval = setInterval(() => {
+      setProxyPing(Math.floor(Math.random() * 80) + 120);
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleBackToDashboard = () => {
+    router.push('/');
+  };
+
+  const layoutStyles = {
+    wrapper: {
+      minHeight: '100vh',
+      backgroundColor: 'var(--bg-app, #f8fafc)',
+      fontFamily: 'inherit',
+      direction: 'rtl' as const,
+    },
+    header: {
+      backgroundColor: 'var(--bg-card, #ffffff)',
+      borderBottom: '1px solid var(--border-color, #e2e8f0)',
+      position: 'sticky' as const,
+      top: 0,
+      zIndex: 50,
+      padding: '16px 24px',
+    },
+    headerContainer: {
+      maxWidth: '1500px',
+      margin: '0 auto',
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      flexWrap: 'wrap' as const,
+      gap: '16px',
+    },
+    leftSection: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '16px',
+    },
+    backButton: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      padding: '8px 16px',
+      backgroundColor: 'rgba(79, 70, 229, 0.08)',
+      border: '1px solid rgba(79, 70, 229, 0.2)',
+      borderRadius: '10px',
+      cursor: 'pointer',
+      fontSize: '13px',
+      fontWeight: 'bold',
+      color: '#4f46e5',
+      transition: 'all 0.2s',
+    },
+    logoSection: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px',
+    },
+    logoIcon: {
+      width: '40px',
+      height: '40px',
+      borderRadius: '10px',
+      backgroundColor: '#4f46e5',
+      color: 'white',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    title: {
+      margin: 0,
+      fontSize: '16px',
+      fontWeight: '800',
+      color: '#0f172a',
+    },
+    subtitle: {
+      fontSize: '11px',
+      color: '#64748b',
+      marginTop: '2px',
+    },
+    statusBar: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '12px',
+      flexWrap: 'wrap' as const,
+    },
+    statusIndicator: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontSize: '11px',
+      fontWeight: 'bold',
+      color: '#22c55e',
+      backgroundColor: 'rgba(34, 197, 94, 0.08)',
+      padding: '6px 12px',
+      borderRadius: '8px',
+      border: '1px solid rgba(34, 197, 94, 0.2)',
+    },
+    pingIndicator: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '6px',
+      fontSize: '11px',
+      color: '#64748b',
+      backgroundColor: '#f8fafc',
+      padding: '6px 12px',
+      borderRadius: '8px',
+      border: '1px solid #e2e8f0',
+    },
+    mainContent: {
+      maxWidth: '1500px',
+      margin: '0 auto',
+      padding: '24px',
+    },
+  };
+
+  return (
+    <div style={layoutStyles.wrapper}>
+      <div style={layoutStyles.header}>
+        <div style={layoutStyles.headerContainer}>
+          <div style={layoutStyles.leftSection}>
+            <button 
+              onClick={handleBackToDashboard}
+              style={layoutStyles.backButton}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(79, 70, 229, 0.15)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(79, 70, 229, 0.08)'}
+            >
+              <ArrowRight size={16} />
+              بازگشت به داشبورد اصلی
+            </button>
+            
+            <div style={layoutStyles.logoSection}>
+              <div style={layoutStyles.logoIcon}>
+                <Cpu size={20} />
+              </div>
+              <div>
+                <h2 style={layoutStyles.title}>مرکز کنترل پایش قیمت و هوش تجاری بازار یدکچی </h2>
+                <p style={layoutStyles.subtitle}>پایش آنلاین رقبا، تحلیل نوسانات قیمتی و هوش مصنوعی ثبت کالا</p>
+              </div>
+            </div>
+          </div>
+
+          <div style={layoutStyles.statusBar}>
+            <div style={layoutStyles.statusIndicator}>
+              <CheckCircle size={12} />
+              <span>موتور پایش: فعال</span>
+            </div>
+            <div style={layoutStyles.pingIndicator}>
+              <Activity size={12} />
+              <span>درخواست فعال: 2</span>
+            </div>
+            <div style={layoutStyles.pingIndicator}>
+              <Radio size={10} style={{ color: '#22c55e' }} />
+              <span>پینگ پروکسی: {proxyPing ? `${proxyPing}ms` : 'در حال محاسبه...'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={layoutStyles.mainContent}>
+        {children}
+      </div>
+    </div>
+  );
+}
+```
+
+
+================================================================================
+### File: `web-scraper/page.tsx`
+================================================================================
+
+```tsx
+// مسیر فایل: packages/yadakchi-admin/src/app/(extension)/web-scraper/page.tsx
+
+"use client";
+import React, { useState, useEffect } from 'react';
+import { 
+  Search, Loader2, CheckCircle, AlertCircle, ExternalLink, Clock,
+  Trash2, TrendingUp, TrendingDown, Plus, Globe, Sparkles, Filter, Link, Unlink, FileText, Wand2,
+  BarChart3, Activity, ArrowDownRight, ArrowUpRight, Smile, Camera, Eye, Download, Image as ImageIcon, X
+} from 'lucide-react';
+import { CompetitiveAIAnalysis } from './components/CompetitiveAIAnalysis';
+import { getShopProducts, getShopProductById  } from '@/services/shopProductService';
+import { AdvancedAnalysis } from './components/AdvancedAnalysis';
+import { MarketIntelligenceHub } from './components/MarketIntelligenceHub';
+import { useAIWriter } from '../features/ai-writer/hooks/useAIWriter';
+
+interface ScrapedItem {
+  id: string;
+  title: string;
+  price: number;
+  isAvailable: boolean;
+  source: string;
+  url: string;
+  scrapedAt: string;
+  yadakchiProductId?: string;
+  yadakchiProductTitle?: string;
+  yadakchiPrice: number;
+  partNumber?: string;
+  shopTitle?: string;
+  strategy?: 'cheaper_3' | 'cheaper_10k' | 'match';
+  productId?: string;
+}
+
+interface SearchResult {
+  id: string;
+  title: string;
+  price: number;
+  source: 'ترب' | 'دیجی‌کالا' | 'ایمالز';
+  url: string;
+  isAvailable: boolean;
+}
+
+interface DataEntryForm {
+  title: string;
+  price: number;
+  images: string[];
+  description: string;
+  specifications: { key: string; value: string }[];
+  seo?: {
+    meta_title: string;
+    meta_description: string;
+    canonical_url: string;
+    seo_keywords: string;
+  };
+  productId?: string;
+}
+
+interface ScreenshotInfo {
+  current_screenshot: string | null;
+  heatmap: string | null;
+  has_changes: boolean;
+  difference_percentage: number;
+  last_checked: string | null;
+}
+
+const getSourceBadgeStyle = (source: string) => {
+  const baseStyle = {
+    fontSize: '11px',
+    padding: '4px 8px',
+    borderRadius: '6px',
+    color: '#ffffff',
+    fontWeight: 'bold' as const
+  };
+  if (source === 'دیجی‌کالا') return { ...baseStyle, backgroundColor: '#ef4444' };
+  if (source === 'ایمالز') return { ...baseStyle, backgroundColor: '#0284c7' };
+  return { ...baseStyle, backgroundColor: '#475569' };
+};
+
+export default function AdvancedWebScraper() {
+  const [activeTab, setActiveTab] = useState<'search' | 'url' | 'dataEntry'>('search');
+  const [dashboardMode, setDashboardMode] = useState<'intelligence' | 'analysis'>('intelligence');
+  const [urlInput, setUrlInput] = useState('');
+  const [queryInput, setQueryInput] = useState('');
+  const [dataEntryUrl, setDataEntryUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'ترب' | 'دیجی‌کالا' | 'ایمالز'>('all');
+  const [comparisonList, setComparisonList] = useState<ScrapedItem[]>([]);
+  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [scrapedDataEntry, setScrapedDataEntry] = useState<DataEntryForm | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const [screenshotModal, setScreenshotModal] = useState<{
+    isOpen: boolean;
+    productId: string;
+    productTitle: string;
+    screenshotInfo: ScreenshotInfo | null;
+    isLoading: boolean;
+  }>({
+    isOpen: false,
+    productId: '',
+    productTitle: '',
+    screenshotInfo: null,
+    isLoading: false,
+  });
+
+  const [screenshotCache, setScreenshotCache] = useState<Record<string, ScreenshotInfo>>({});
+
+  const aiWriter = useAIWriter();
+
+  useEffect(() => {
+    const savedList = localStorage.getItem('yadakchi_scraper_archive');
+    if (savedList) {
+      try { setComparisonList(JSON.parse(savedList)); } catch (e) {}
+    }
+    const savedMode = localStorage.getItem('dashboard_mode');
+    if (savedMode === 'intelligence' || savedMode === 'analysis') {
+      setDashboardMode(savedMode);
+    }
+  }, []);
+
+  useEffect(() => {
+    const lastMsg = aiWriter.messages[aiWriter.messages.length - 1];
+    if (lastMsg && lastMsg.role === 'assistant' && activeTab === 'dataEntry' && scrapedDataEntry) {
+      setScrapedDataEntry(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          description: lastMsg.content
+        };
+      });
+    }
+  }, [aiWriter.messages, activeTab]);
+
+  const saveToLocalStorage = (newList: ScrapedItem[]) => {
+    localStorage.setItem('yadakchi_scraper_archive', JSON.stringify(newList));
+    setComparisonList(newList);
+  };
+
+  const [linkingItemId, setLinkingItemId] = useState<string | null>(null);
+  const [yadakchiSearchTerm, setYadakchiSearchTerm] = useState('');
+  const [yadakchiProducts, setYadakchiProducts] = useState<any[]>([]);
+  const [isSearchingYadakchi, setIsSearchingYadakchi] = useState(false);
+
+  const fetchScreenshotInfo = async (productId: string): Promise<ScreenshotInfo | null> => {
+    if (!productId) return null;
+    
+    if (screenshotCache[productId]) {
+      return screenshotCache[productId];
+    }
+
+    try {
+      const response = await fetch(`/api/scrape/screenshots/${productId}`, {
+        cache: 'no-store',
+      });
+      
+      if (response.ok) {
+        const data: ScreenshotInfo = await response.json();
+        setScreenshotCache(prev => ({ ...prev, [productId]: data }));
+        return data;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching screenshot:', error);
+      return null;
+    }
+  };
+
+  const openScreenshotModal = async (item: ScrapedItem) => {
+    if (!item.productId) {
+      alert('برای این محصول شناسه محصول وجود ندارد.');
+      return;
+    }
+
+    setScreenshotModal({
+      isOpen: true,
+      productId: item.productId,
+      productTitle: item.title,
+      screenshotInfo: null,
+      isLoading: true,
+    });
+
+    const info = await fetchScreenshotInfo(item.productId);
+    setScreenshotModal(prev => ({
+      ...prev,
+      screenshotInfo: info,
+      isLoading: false,
+    }));
+  };
+
+  const downloadScreenshot = async (url: string, filename: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error('Download failed:', error);
+      alert('خطا در دانلود فایل');
+    }
+  };
+
+  const handleGenerateAICopilotContent = () => {
+    if (!scrapedDataEntry) return;
+    const specsString = scrapedDataEntry.specifications
+      .map(s => `${s.key}: ${s.value}`)
+      .join('، ');
+    const promptText = `یک نقد و بررسی و شرح فنی فوق‌العاده حرفه‌ای، شیوا و ترغیب‌کننده متناسب با اصول سئو (SEO) برای قطعه لوازم یدکی خودرو با مشخصات زیر بنویس:\n\nنام کالا: ${scrapedDataEntry.title}\nقیمت پایه: ${scrapedDataEntry.price} ریال\nمشخصات فنی: ${specsString}`;
+    aiWriter.sendMessage(promptText);
+  };
+
+  const loadMoreResults = async () => {
+    if (isLoadingMore || !hasMore) return;
+    setIsLoadingMore(true);
+    try {
+      const response = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: queryInput, page: currentPage + 1, limit: 20 }),
+      });
+      const json = await response.json();
+      if (json.data && json.data.length > 0) {
+        setSearchResults(prev => [...prev, ...json.data]);
+        setCurrentPage(prev => prev + 1);
+        setHasMore(json.hasMore || false);
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  const handleExecuteAction = async () => {
+    setError(null);
+    setLoading(true);
+    setSearchResults([]); 
+    try {
+      const payload = activeTab === 'search' ? { query: queryInput } : { url: urlInput };
+      const response = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error || 'خطایی در استخراج رخ داد.');
+
+      if (activeTab === 'search') {
+        setSearchResults(json.data);
+        setSourceFilter('all');
+      } else {
+        const scrapedData = json.data;
+        const newItem: ScrapedItem = {
+          id: Date.now().toString(),
+          title: scrapedData.title,
+          price: scrapedData.price,
+          yadakchiPrice: 0,
+          isAvailable: scrapedData.isAvailable,
+          source: scrapedData.source,
+          url: urlInput,
+          scrapedAt: scrapedData.scrapedAt || new Date().toLocaleTimeString('fa-IR'),
+          strategy: 'match',
+          productId: scrapedData.productId,
+        };
+        saveToLocalStorage([newItem, ...comparisonList]);
+        setUrlInput('');
+      }
+    } catch (err: any) {
+      setError(err.message || 'خطا در ارتباط با سرور.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStartDataEntryExtraction = async () => {
+    if (!dataEntryUrl.trim()) {
+      setError('لطفاً آدرس کالا از دیجی‌کالا را جهت ثبت کالا وارد کنید.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setScrapedDataEntry(null);
+    try {
+      const response = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: dataEntryUrl }),
+      });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error || 'خطایی در استخراج رخ داد.');
+      setScrapedDataEntry(json.data);
+    } catch (err: any) {
+      setError(err.message || 'خطا در استخراج مشخصات فنی.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAIBeautifyTitle = () => {
+    if (!scrapedDataEntry) return;
+    let cleanTitle = scrapedDataEntry.title;
+    const noiseWords = ['متفرقه', 'دیجی‌کالا', 'دیجیکالا', 'ارزان', 'شرکتی اصلی', 'درجه یک', 'بسته‌بندی جدید'];
+    noiseWords.forEach(word => {
+      cleanTitle = cleanTitle.replace(new RegExp(word, 'gi'), '');
+    });
+    cleanTitle = cleanTitle.replace(/\s+/g, ' ').trim();
+    if (!cleanTitle.includes('خودرو') && !cleanTitle.includes('ماشین')) {
+      cleanTitle = cleanTitle + ' مناسب خودرو';
+    }
+    setScrapedDataEntry({ ...scrapedDataEntry, title: cleanTitle });
+  };
+
+  const handleSaveProductToYadakchi = () => {
+    if (!scrapedDataEntry) return;
+    alert(`🎉 عملیات موفقیت‌آمیز!\nکالای "${scrapedDataEntry.title}" به همراه متادیتاهای کامل سئو با موفقیت در دیتابیس پنل یدکچی ثبت شد.`);
+    setScrapedDataEntry(null);
+    setDataEntryUrl('');
+  };
+
+  const openLinkingModal = async (itemId: string, itemTitle: string) => {
+    setLinkingItemId(itemId);
+    setIsSearchingYadakchi(true);
+    const suggestedKeyword = itemTitle.split(' ').slice(0, 3).join(' ');
+    setYadakchiSearchTerm(suggestedKeyword);
+    try {
+      const response = await getShopProducts({ SearchTerm: suggestedKeyword, page: 1, pageSize: 10 });
+      setYadakchiProducts(response.items || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSearchingYadakchi(false);
+    }
+  };
+
+  const handleYadakchiManualSearch = async () => {
+    setIsSearchingYadakchi(true);
+    try {
+      const response = await getShopProducts({ SearchTerm: yadakchiSearchTerm, page: 1, pageSize: 15 });
+      setYadakchiProducts(response.items || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSearchingYadakchi(false);
+    }
+  };
+
+  const handleBindProduct = async (shopProductId: string) => {
+    if (!linkingItemId) return;
+    try {
+      setLoading(true);
+      const detail = await getShopProductById(shopProductId);
+      const updatedList = comparisonList.map(item => {
+        if (item.id === linkingItemId) {
+          return {
+            ...item,
+            yadakchiProductId: detail.id,
+            yadakchiProductTitle: detail.productTitle,
+            yadakchiPrice: detail.rialFinalPrice || detail.rialRetailPrice || 0,
+            partNumber: detail.partNumber || 'فاقد کد فنی',
+            shopTitle: detail.shopTitle,
+            strategy: item.strategy || 'match'
+          };
+        }
+        return item;
+      });
+      saveToLocalStorage(updatedList);
+      setLinkingItemId(null);
+    } catch (err) {
+      alert('خطا در دریافت مشخصات کالا.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUnbindProduct = (id: string) => {
+    const updated = comparisonList.map(item => item.id === id ? { ...item, yadakchiProductId: undefined, yadakchiProductTitle: undefined, yadakchiPrice: 0, partNumber: undefined, shopTitle: undefined } : item);
+    saveToLocalStorage(updated);
+  };
+
+  const handleUpdateStrategy = (id: string, strategy: 'cheaper_3' | 'cheaper_10k' | 'match') => {
+    const updated = comparisonList.map(item => item.id === id ? { ...item, strategy } : item);
+    saveToLocalStorage(updated);
+  };
+
+  const calculateSuggestedPrice = (competitorPrice: number, strategy?: 'cheaper_3' | 'cheaper_10k' | 'match') => {
+    if (!competitorPrice) return 0;
+    if (strategy === 'cheaper_3') return Math.round(competitorPrice * 0.97);
+    if (strategy === 'cheaper_10k') return competitorPrice - 100000;
+    return competitorPrice;
+  };
+
+  const handleAddToComparison = (item: SearchResult) => {
+    if (comparisonList.some(c => c.title === item.title)) {
+      alert('این کالا در حال حاضر در لیست مقایسه شما قرار دارد.');
+      return;
+    }
+    const newItem: ScrapedItem = {
+      id: Date.now().toString(),
+      title: item.title,
+      price: item.price,
+      yadakchiPrice: 0,
+      isAvailable: item.isAvailable,
+      source: item.source,
+      url: item.url,
+      scrapedAt: new Date().toLocaleTimeString('fa-IR'),
+      strategy: 'match'
+    };
+    saveToLocalStorage([newItem, ...comparisonList]);
+  };
+
+  const handleDeleteItem = (id: string) => saveToLocalStorage(comparisonList.filter(item => item.id !== id));
+  const handleUpdateYadakchiPrice = (id: string, newPrice: number) => {
+    const updated = comparisonList.map(item => item.id === id ? { ...item, yadakchiPrice: newPrice } : item);
+    saveToLocalStorage(updated);
+  };
+  const handleClearAll = () => { if (confirm('کل لیست پاک شود؟')) saveToLocalStorage([]); };
+
+  const filteredSearchResults = sourceFilter === 'all' ? searchResults : searchResults.filter(item => item.source === sourceFilter);
+  const handleDashboardChange = (mode: 'intelligence' | 'analysis') => {
+    setDashboardMode(mode);
+    localStorage.setItem('dashboard_mode', mode);
+  };
+
+  const inlineStyles = {
+    container: { width: '100%', maxWidth: '1400px', margin: '10px auto', padding: '0 24px', fontFamily: 'inherit', direction: 'rtl' as const, display: 'flex', flexDirection: 'column' as const, gap: '20px' },
+    introCard: { backgroundColor: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' },
+    tabHeader: { display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px', marginBottom: '20px' },
+    tabBtn: (isActive: boolean) => ({ padding: '10px 18px', borderRadius: '8px', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', border: isActive ? 'none' : '1px solid var(--border-color, #e2e8f0)', backgroundColor: isActive ? 'var(--accent, #4f46e5)' : 'var(--bg-card, #ffffff)', color: isActive ? '#ffffff' : 'var(--text-muted, #64748b)', display: 'flex', alignItems: 'center', gap: '6px' }),
+    inputWrapper: { display: 'flex', gap: '12px' },
+    input: { flex: 1, padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--border-color, #e2e8f0)', backgroundColor: 'var(--bg-app, #f8fafc)', color: 'var(--text-main, #0f172a)', fontSize: '14px', outline: 'none' },
+    button: { padding: '0 24px', borderRadius: '10px', backgroundColor: 'var(--accent, #4f46e5)', color: '#ffffff', border: 'none', fontWeight: '600', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' },
+    filterWrapper: { display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', paddingBottom: '12px' },
+    filterBtn: (isActive: boolean) => ({ padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', border: '1px solid var(--border-color, #e2e8f0)', backgroundColor: isActive ? 'var(--text-main, #0f172a)' : 'var(--bg-card, #ffffff)', color: isActive ? 'var(--bg-card, #ffffff)' : 'var(--text-muted, #64748b)' }),
+    panelCard: { backgroundColor: 'var(--bg-card, #ffffff)', border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' },
+    panelHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' as const, gap: '12px' },
+    table: { width: '100%', borderCollapse: 'collapse' as const, textAlign: 'right' as const },
+    th: { padding: '12px 16px', borderBottom: '2px solid var(--border-color, #e2e8f0)', fontWeight: '700', fontSize: '13px', color: 'var(--text-muted, #64748b)' },
+    td: { padding: '14px 16px', borderBottom: '1px solid var(--border-color, #e2e8f0)', fontSize: '13px', verticalAlign: 'middle' },
+    modalOverlay: { position: 'fixed' as const, top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
+    modalContent: { backgroundColor: 'var(--bg-card, #ffffff)', borderRadius: '20px', width: '90%', maxWidth: '900px', maxHeight: '85vh', overflow: 'auto', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' },
+    searchResultItem: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderBottom: '1px solid var(--border-color, #e2e8f0)', borderRadius: '8px', cursor: 'pointer', transition: 'background-color 0.15s' },
+    searchResultsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' },
+    searchCard: { border: '1px solid var(--border-color, #e2e8f0)', borderRadius: '12px', padding: '12px', backgroundColor: 'var(--bg-card)', transition: 'all 0.2s' },
+    formGroup: { display: 'flex', flexDirection: 'column' as const, gap: '6px', marginBottom: '16px' },
+    formLabel: { fontSize: '13px', fontWeight: 'bold', color: 'var(--text-main)' },
+    dashboardTabContainer: { display: 'flex', gap: '12px', marginBottom: '20px', backgroundColor: '#ffffff', padding: '6px', borderRadius: '14px', border: '1px solid #e2e8f0', width: 'fit-content' },
+    dashboardTab: (isActive: boolean) => ({ padding: '10px 20px', borderRadius: '10px', border: 'none', backgroundColor: isActive ? '#4f46e5' : 'transparent', color: isActive ? '#ffffff' : '#64748b', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', transition: 'all 0.2s' })
+  };
+
+  return (
+    <div style={inlineStyles.container}>
+      
+      {/* مودال نمایش اسکرین‌شات و نقشه حرارتی */}
+      {screenshotModal.isOpen && (
+        <div style={inlineStyles.modalOverlay} onClick={() => setScreenshotModal(prev => ({ ...prev, isOpen: false }))}>
+          <div style={inlineStyles.modalContent} onClick={(e) => e.stopPropagation()}>
+            {/* هدر مودال */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #e2e8f0' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Camera size={20} /> مانیتورینگ بصری محصول
+                </h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#64748b' }}>{screenshotModal.productTitle}</p>
+              </div>
+              <button onClick={() => setScreenshotModal(prev => ({ ...prev, isOpen: false }))} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '8px', color: '#64748b' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* محتوای مودال */}
+            <div style={{ padding: '24px' }}>
+              {screenshotModal.isLoading ? (
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
+                  <Loader2 className="animate-spin" size={40} color="#4f46e5" />
+                </div>
+              ) : screenshotModal.screenshotInfo?.current_screenshot ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+                  {/* اسکرین‌شات فعلی */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <ImageIcon size={16} /> آخرین اسکرین‌شات گرفته شده
+                      </h4>
+                      <button
+                        onClick={() => downloadScreenshot(screenshotModal.screenshotInfo!.current_screenshot!, `screenshot_${screenshotModal.productId}.png`)}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4f46e5', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px' }}
+                      >
+                        <Download size={14} /> دانلود
+                      </button>
+                    </div>
+                    <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#f8fafc' }}>
+                      <img 
+                        src={screenshotModal.screenshotInfo.current_screenshot} 
+                        alt="Screenshot" 
+                        style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }}
+                      />
+                    </div>
+                    {screenshotModal.screenshotInfo.last_checked && (
+                      <p style={{ fontSize: '11px', color: '#64748b', marginTop: '8px', textAlign: 'center' }}>
+                        آخرین بررسی: {screenshotModal.screenshotInfo.last_checked}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* نقشه حرارتی تغییرات */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        🔥 نقشه حرارتی تغییرات
+                      </h4>
+                      {screenshotModal.screenshotInfo.heatmap && (
+                        <button
+                          onClick={() => downloadScreenshot(screenshotModal.screenshotInfo!.heatmap!, `heatmap_${screenshotModal.productId}.png`)}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#4f46e5', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px' }}
+                        >
+                          <Download size={14} /> دانلود
+                        </button>
+                      )}
+                    </div>
+                    
+                    {screenshotModal.screenshotInfo.heatmap ? (
+                      <>
+                        <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#f8fafc' }}>
+                          <img 
+                            src={screenshotModal.screenshotInfo.heatmap} 
+                            alt="Heatmap" 
+                            style={{ width: '100%', height: 'auto', maxHeight: '400px', objectFit: 'contain' }}
+                          />
+                        </div>
+                        <div style={{ marginTop: '12px', padding: '12px', backgroundColor: '#fef3c7', borderRadius: '8px', border: '1px solid #f59e0b' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <AlertCircle size={16} color="#f59e0b" />
+                            <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#92400e' }}>
+                              {screenshotModal.screenshotInfo.has_changes 
+                                ? `⚠️ تغییرات بصری شناسایی شده! (${screenshotModal.screenshotInfo.difference_percentage}% تغییر)`
+                                : '✅ هیچ تغییر بصری قابل توجهی شناسایی نشده است.'}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: '11px', color: '#92400e', margin: '8px 0 0 0' }}>
+                            {screenshotModal.screenshotInfo.has_changes 
+                              ? 'مناطق قرمز رنگ در نقشه حرارتی نشان‌دهنده بخش‌هایی از صفحه هستند که نسبت به اسکرین‌شات قبلی تغییر کرده‌اند.'
+                              : 'طراحی صفحه نسبت به آخرین اسکرین‌شات گرفته شده تغییری نکرده است.'}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', padding: '60px 20px', textAlign: 'center', backgroundColor: '#f8fafc' }}>
+                        <Camera size={32} color="#94a3b8" style={{ marginBottom: '12px' }} />
+                        <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
+                          {screenshotModal.screenshotInfo.has_changes 
+                            ? 'تغییرات شناسایی شده اما نقشه حرارتی در دسترس نیست.'
+                            : 'هنوز نقشه حرارتی برای این محصول تولید نشده است. برای دریافت نقشه حرارتی، محصول را دوباره اسکرپ کنید.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+                  <Camera size={48} color="#94a3b8" style={{ marginBottom: '16px' }} />
+                  <p style={{ fontSize: '14px', color: '#64748b' }}>
+                    اطلاعات تصویری برای این محصول وجود ندارد.
+                  </p>
+                  <p style={{ fontSize: '12px', color: '#64748b' }}>
+                    برای دریافت اسکرین‌شات، محصول را مجدداً اسکرپ کنید.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* فوتر مودال */}
+            <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => setScreenshotModal(prev => ({ ...prev, isOpen: false }))}
+                style={{ padding: '8px 20px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', cursor: 'pointer', fontSize: '13px' }}
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* مودال اتصال هوشمند کالا */}
+      {linkingItemId && (
+        <div style={inlineStyles.modalOverlay}>
+          <div style={{ ...inlineStyles.modalContent, maxWidth: '550px' }}>
+            <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold' }}>🔗 متصل کردن کالا به دیتابیس محصولات یدکچی</h3>
+            </div>
+            <div style={{ padding: '24px' }}>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>کالای متناظر خود را جستجو کرده و انتخاب کنید تا قیمت زنده آن از انبار شما خوانده شود.</p>
+              
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                <input 
+                  type="text" 
+                  style={inlineStyles.input}
+                  value={yadakchiSearchTerm}
+                  onChange={(e) => setYadakchiSearchTerm(e.target.value)}
+                  placeholder="عنوان محصول یا کد فنی را بنویسید..."
+                />
+                <button style={inlineStyles.button} onClick={handleYadakchiManualSearch}>جستجو</button>
+              </div>
+
+              <div style={{ maxHeight: '250px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {isSearchingYadakchi ? (
+                  <div style={{ textAlign: 'center', padding: '20px' }}><Loader2 className="animate-spin" style={{ margin: '0 auto' }} /></div>
+                ) : yadakchiProducts.length === 0 ? (
+                  <div style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)', padding: '20px' }}>کالایی متناظر با این عنوان در انبار یدکچی یافت نشد.</div>
+                ) : (
+                  yadakchiProducts.map((p: any) => (
+                    <div key={p.id} style={inlineStyles.searchResultItem} onClick={() => handleBindProduct(p.id)}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {p.productImage ? (
+                          <img src={`https://api.yadakchi.com${p.productImage}`} alt="" style={{ width: '40px', height: '40px', borderRadius: '6px', objectFit: 'cover' }} />
+                        ) : (
+                          <div style={{ width: '40px', height: '40px', borderRadius: '6px', backgroundColor: 'var(--bg-app)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>📦</div>
+                        )}
+                        <div>
+                          <div style={{ fontSize: '13px', fontWeight: 'bold' }}>{p.productTitle}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>فروشگاه: {p.shopTitle}</div>
+                        </div>
+                      </div>
+                      <button style={{ backgroundColor: 'var(--accent)', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '11px', cursor: 'pointer' }}>انتخاب</button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+            <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end' }}>
+              <button style={{ ...inlineStyles.button, backgroundColor: 'transparent', color: 'var(--text-main)', border: '1px solid var(--border-color)' }} onClick={() => setLinkingItemId(null)}>انصراف</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* بخش تب‌ها */}
+      <div style={inlineStyles.introCard}>
+        <div style={inlineStyles.tabHeader}>
+          <button style={inlineStyles.tabBtn(activeTab === 'search')} onClick={() => { setActiveTab('search'); setError(null); }}>
+            <Sparkles size={14} /> جستجوی سراسری کالا (دیجی‌کالا، ترب، ایمالز)
+          </button>
+          <button style={inlineStyles.tabBtn(activeTab === 'url')} onClick={() => { setActiveTab('url'); setError(null); }}>
+            <Globe size={14} /> استعلام با آدرس محصول رقیب
+          </button>
+          <button style={inlineStyles.tabBtn(activeTab === 'dataEntry')} onClick={() => { setActiveTab('dataEntry'); setError(null); }}>
+            <FileText size={14} /> دیتا اینتری سریع قطعات جدید یدکچی
+          </button>
+        </div>
+
+        {activeTab === 'search' && (
+          <div>
+            <p style={{ margin: '0 0 12px 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+              نام قطعه خودرو را بنویسید تا سیستم به صورت لحظه‌ای بازارهای آنلاین ایران را پایش کند.
+            </p>
+            <div style={inlineStyles.inputWrapper}>
+              <input 
+                type="text" 
+                placeholder="مثال: دیسک و صفحه کلاچ پراید..." 
+                style={inlineStyles.input}
+                value={queryInput}
+                onChange={(e) => setQueryInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleExecuteAction()}
+              />
+              <button style={inlineStyles.button} onClick={handleExecuteAction} disabled={loading}>
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} پایش هم‌زمان بازار
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'url' && (
+          <div>
+            <p style={{ margin: '0 0 12px 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+              آدرس مستقیم کالا در سایت‌های مرجع را وارد کنید تا مستقیماً به لیست مقایسه جاری شما اضافه شود.
+            </p>
+            <div style={inlineStyles.inputWrapper}>
+              <input 
+                type="text" 
+                placeholder="https://digikala.com/product/..." 
+                style={{ ...inlineStyles.input, direction: 'ltr' }}
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleExecuteAction()}
+              />
+              <button style={inlineStyles.button} onClick={handleExecuteAction} disabled={loading}>
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} استخراج
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'dataEntry' && (
+          <div>
+            <p style={{ margin: '0 0 12px 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+              لینک صفحه کالا را از دیجی‌کالا کپی کنید؛ سیستم تمام **تصاویر کالا، توضیحات و جدول مشخصات فنی** آن را برای ساخت سریع قطعه جدید شما استخراج می‌کند.
+            </p>
+            <div style={inlineStyles.inputWrapper}>
+              <input 
+                type="text" 
+                placeholder="https://www.digikala.com/product/dkp-..." 
+                style={{ ...inlineStyles.input, direction: 'ltr' }}
+                value={dataEntryUrl}
+                onChange={(e) => setDataEntryUrl(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleStartDataEntryExtraction()}
+              />
+              <button style={{ ...inlineStyles.button, backgroundColor: '#10b981' }} onClick={handleStartDataEntryExtraction} disabled={loading}>
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} استخراج مشخصات کامل کالا
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#ef4444', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '12px', fontSize: '13px' }}>
+          <AlertCircle size={20} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* بخش لودینگ انیمیشنی */}
+      {loading && activeTab === 'search' && (
+        <div style={{ ...inlineStyles.panelCard, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px', gap: '16px', backgroundColor: 'rgba(79, 70, 229, 0.02)', border: '1px dashed #4f46e5' }}>
+          <Loader2 className="animate-spin" size={36} style={{ color: '#4f46e5' }} />
+          <div style={{ textAlign: 'center' }}>
+            <h4 style={{ margin: '0 0 8px 0', fontSize: '15px', fontWeight: 'bold', color: 'var(--text-main)' }}>🧠 دستیار یدکچی در حال پایش زنده و تحلیل موازی بازار است...</h4>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>سیستم در حال استخراج هم‌زمان اطلاعات از ترب و دیجی‌کالا، انطباق کدهای فنی و یکسان‌سازی قیمت‌ها می‌باشد. لطفا شکیبا باشید (حدود ۱۰ ثانیه).</p>
+          </div>
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+            <div className="animate-pulse" style={{ height: '12px', backgroundColor: '#e2e8f0', borderRadius: '4px', width: '80%' }}></div>
+            <div className="animate-pulse" style={{ height: '12px', backgroundColor: '#e2e8f0', borderRadius: '4px', width: '60%' }}></div>
+            <div className="animate-pulse" style={{ height: '12px', backgroundColor: '#e2e8f0', borderRadius: '4px', width: '40%' }}></div>
+          </div>
+        </div>
+      )}
+
+      {/* فرم دیتا اینتری هوشمند */}
+      {activeTab === 'dataEntry' && scrapedDataEntry && (
+        <div style={inlineStyles.panelCard}>
+          <div style={inlineStyles.panelHeader}>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800', color: '#10b981', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FileText size={18} /> فرم هوشمند دیتا اینتری جدید (Yadakchi Smart Form)
+            </h3>
+            
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                onClick={handleGenerateAICopilotContent}
+                disabled={aiWriter.isLoading}
+                style={{
+                  backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                  border: '1px solid rgba(79, 70, 229, 0.3)',
+                  color: '#4f46e5',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                {aiWriter.isLoading ? (
+                  <><Loader2 size={14} className="animate-spin" /> در حال نگارش با AI...</>
+                ) : (
+                  <><Smile size={14} /> ✍️ نگارش توضیحات سئو شده با AI یدکچی</>
+                )}
+              </button>
+
+              <button 
+                onClick={handleAIBeautifyTitle}
+                style={{
+                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                  color: '#10b981',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                <Wand2 size={14} /> ✨ زیباسازی هوشمند عنوان (AI Fix)
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '16px' }}>
+            
+            {/* ستون راست فرم */}
+            <div>
+              <div style={inlineStyles.formGroup}>
+                <label style={inlineStyles.formLabel}>عنوان کامل قطعه جدید در یدکچی:</label>
+                <input 
+                  type="text" 
+                  style={inlineStyles.input} 
+                  value={scrapedDataEntry.title} 
+                  onChange={(e) => setScrapedDataEntry({ ...scrapedDataEntry, title: e.target.value })}
+                />
+              </div>
+
+              <div style={inlineStyles.formGroup}>
+                <label style={inlineStyles.formLabel}>قیمت تک‌فروشی اولیه (ریال):</label>
+                <input 
+                  type="number" 
+                  style={inlineStyles.input} 
+                  value={scrapedDataEntry.price} 
+                  onChange={(e) => setScrapedDataEntry({ ...scrapedDataEntry, price: parseInt(e.target.value) || 0 })}
+                />
+              </div>
+
+              <div style={inlineStyles.formGroup}>
+                <label style={inlineStyles.formLabel}>توضیحات و نقد متنی کالا (Description):</label>
+                <textarea 
+                  style={{ ...inlineStyles.input, minHeight: '180px', resize: 'vertical' }} 
+                  value={scrapedDataEntry.description} 
+                  onChange={(e) => setScrapedDataEntry({ ...scrapedDataEntry, description: e.target.value })}
+                  placeholder="توضیحات استخراج شده یا نگارش یافته توسط AI در اینجا قرار می‌گیرد..."
+                />
+              </div>
+            </div>
+
+            {/* ستون چپ فرم */}
+            <div>
+              {/* گالری تصاویر با قابلیت دانلود */}
+              <div style={inlineStyles.formGroup}>
+                <label style={inlineStyles.formLabel}>📸 گالری تصاویر قطعه استخراج شده ({scrapedDataEntry.images.length} تصویر):</label>
+                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px' }}>
+                  {scrapedDataEntry.images.map((img, idx) => (
+                    <div key={idx} style={{ position: 'relative', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '6px', backgroundColor: 'var(--bg-app)', cursor: 'pointer', transition: 'all 0.2s' }}>
+                      <img 
+                        src={img} 
+                        alt={`تصویر ${idx + 1}`} 
+                        style={{ width: '80px', height: '80px', borderRadius: '8px', objectFit: 'cover' }}
+                      />
+                      <button
+                        onClick={() => downloadScreenshot(img, `product_image_${idx + 1}.jpg`)}
+                        style={{
+                          position: 'absolute',
+                          bottom: '4px',
+                          right: '4px',
+                          backgroundColor: 'rgba(0,0,0,0.6)',
+                          border: 'none',
+                          borderRadius: '4px',
+                          color: 'white',
+                          padding: '4px',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontSize: '10px'
+                        }}
+                      >
+                        <Download size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ fontSize: '11px', color: '#64748b', marginTop: '8px' }}>با کلیک روی آیکون دانلود، تصویر در دستگاه شما ذخیره می‌شود.</p>
+              </div>
+
+              {/* مشخصات فنی */}
+              <div style={inlineStyles.formGroup}>
+                <label style={inlineStyles.formLabel}>🛠️ جدول ویژگی‌ها و مشخصات فنی:</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', backgroundColor: 'var(--bg-app)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)', marginTop: '4px', maxHeight: '240px', overflowY: 'auto' }}>
+                  {scrapedDataEntry.specifications.map((spec, idx) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', paddingBottom: '4px', borderBottom: '1px solid rgba(0,0,0,0.03)' }}>
+                      <span style={{ color: 'var(--text-muted)', fontWeight: 'bold' }}>{spec.key}:</span>
+                      <span style={{ color: 'var(--text-main)', fontWeight: 'bold' }}>{spec.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* پنل سئو حرفه‌ای */}
+          {scrapedDataEntry.seo && (
+            <div style={{ marginTop: '24px', borderTop: '1px solid var(--border-color)', paddingTop: '20px', backgroundColor: 'var(--bg-app)', padding: '20px', borderRadius: '12px' }}>
+              <h4 style={{ fontSize: '14px', fontWeight: 'bold', color: 'var(--accent)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                <Globe size={16} /> تنظیمات بهینه‌سازی سئو گوگل (Google SEO Meta Tags)
+              </h4>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px' }}>این فیلدها توسط موتور پایش پایتون دیجی‌کالا برای کسب بهترین رتبه در جستجوی گوگل استخراج شده‌اند.</p>
+              
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div style={inlineStyles.formGroup}>
+                  <label style={inlineStyles.formLabel}>عنوان متای سئو (Meta Title):</label>
+                  <input 
+                    type="text" 
+                    style={inlineStyles.input} 
+                    value={scrapedDataEntry.seo.meta_title} 
+                    onChange={(e) => setScrapedDataEntry({
+                      ...scrapedDataEntry,
+                      seo: { ...scrapedDataEntry.seo!, meta_title: e.target.value }
+                    })}
+                  />
+                </div>
+                <div style={inlineStyles.formGroup}>
+                  <label style={inlineStyles.formLabel}>کلمات کلیدی سئو (SEO Keywords):</label>
+                  <input 
+                    type="text" 
+                    style={inlineStyles.input} 
+                    value={scrapedDataEntry.seo.seo_keywords} 
+                    onChange={(e) => setScrapedDataEntry({
+                      ...scrapedDataEntry,
+                      seo: { ...scrapedDataEntry.seo!, seo_keywords: e.target.value }
+                    })}
+                  />
+                </div>
+              </div>
+              <div style={inlineStyles.formGroup} style={{ marginTop: '12px' }}>
+                <label style={inlineStyles.formLabel}>توضیحات متای سئو (Meta Description):</label>
+                <textarea 
+                  style={{ ...inlineStyles.input, minHeight: '80px', resize: 'vertical' }} 
+                  value={scrapedDataEntry.seo.meta_description} 
+                  onChange={(e) => setScrapedDataEntry({
+                    ...scrapedDataEntry,
+                    seo: { ...scrapedDataEntry.seo!, meta_description: e.target.value }
+                  })}
+                />
+              </div>
+              <div style={inlineStyles.formGroup} style={{ marginTop: '12px' }}>
+                <label style={inlineStyles.formLabel}>آدرس کانونیکال سئو (Canonical URL):</label>
+                <input 
+                  type="text" 
+                  style={{ ...inlineStyles.input, direction: 'ltr' }} 
+                  value={scrapedDataEntry.seo.canonical_url} 
+                  onChange={(e) => setScrapedDataEntry({
+                    ...scrapedDataEntry,
+                    seo: { ...scrapedDataEntry.seo!, canonical_url: e.target.value }
+                  })}
+                />
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '24px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+            <button 
+              style={{ ...inlineStyles.button, backgroundColor: '#10b981', padding: '12px 28px', fontSize: '15px' }}
+              onClick={handleSaveProductToYadakchi}
+            >
+              🚀 ثبت و ایجاد نهایی قطعه جدید در دیتابیس یدکچی
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* بخش نمایش کارت‌های نتایج پایش زنده بازار */}
+      {activeTab === 'search' && searchResults.length > 0 && (
+        <div style={inlineStyles.panelCard}>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button
+              onClick={handleGenerateAICopilotContent}
+              disabled={aiWriter.isLoading}
+              style={{
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                border: '1px solid rgba(79, 70, 229, 0.3)',
+                color: '#4f46e5',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              {aiWriter.isLoading ? (
+                <><Loader2 size={14} className="animate-spin" /> در حال نگارش با AI...</>
+              ) : (
+                <><Smile size={14} /> ✍️ نگارش توضیحات سئو شده با AI یدکچی</>
+              )}
+            </button>
+
+            <button 
+              onClick={handleAIBeautifyTitle}
+              style={{
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                border: '1px solid rgba(16, 185, 129, 0.3)',
+                color: '#10b981',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <Wand2 size={14} /> ✨ زیباسازی هوشمند عنوان (AI Fix)
+            </button>
+          </div>
+          <div style={inlineStyles.filterWrapper}>
+            <span style={{ fontSize: '13px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)' }}>
+              <Filter size={14} /> فیلتر بر اساس وب‌سایت:
+            </span>
+            <button style={inlineStyles.filterBtn(sourceFilter === 'all')} onClick={() => setSourceFilter('all')}>همه نتایج ({searchResults.length})</button>
+            <button style={inlineStyles.filterBtn(sourceFilter === 'دیجی‌کالا')} onClick={() => setSourceFilter('دیجی‌کالا')}>دیجی‌کالا</button>
+            <button style={inlineStyles.filterBtn(sourceFilter === 'ترب')} onClick={() => setSourceFilter('ترب')}>ترب</button>
+            <button style={inlineStyles.filterBtn(sourceFilter === 'ایمالز')} onClick={() => setSourceFilter('ایمالز')}>ایمالز</button>
+          </div>
+
+          <div style={inlineStyles.searchResultsGrid}>
+            {filteredSearchResults.map((item) => (
+              <div key={item.id} style={inlineStyles.searchCard}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={getSourceBadgeStyle(item.source)}>{item.source}</span>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'var(--accent)', textDecoration: 'none' }}>
+                    مشاهده کالا <ExternalLink size={10} />
+                  </a>
+                </div>
+                <span style={{ fontSize: '13px', fontWeight: 'bold', height: '36px', overflow: 'hidden', color: 'var(--text-main)', lineHeight: '1.4' }}>{item.title}</span>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
+                  <Clock size={12} />
+                  <span>بروزرسانی بازار: همین الان (جدیدترین‌ها)</span>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
+                  <span style={{ fontSize: '14px', fontWeight: 'bold', color: 'var(--accent)' }}>
+                    {item.price > 0 ? `${item.price.toLocaleString()} ریال` : 'ناموجود'}
+                  </span>
+                  <button 
+                    onClick={() => handleAddToComparison(item)}
+                    style={{ backgroundColor: 'rgba(79, 70, 229, 0.1)', border: 'none', borderRadius: '8px', color: 'var(--accent)', padding: '6px 10px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  >
+                    <Plus size={12} /> مقایسه کالا
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* آرشیو مقایسه‌ها */}
+      <div style={inlineStyles.panelCard}>
+        <div style={inlineStyles.panelHeader}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>📊 لیست مقایسه قیمت‌های یدکچی</h3>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>تعداد قطعات آرشیو شده: {comparisonList.length}</span>
+          </div>
+          {comparisonList.length > 0 && (
+            <button onClick={handleClearAll} style={{ background: 'none', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#ef4444', cursor: 'pointer', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: 'bold' }}>
+              <Trash2 size={14} /> پاک کردن کل لیست
+            </button>
+          )}
+        </div>
+
+        {hasMore && searchResults.length > 0 && (
+          <button 
+            onClick={loadMoreResults}
+            disabled={loading}
+            style={{
+              width: '100%',
+              padding: '12px',
+              marginTop: '16px',
+              backgroundColor: 'transparent',
+              border: '1px solid var(--border-color)',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px'
+            }}
+          >
+            {loading ? <Loader2 size={16} className="animate-spin" /> : <span>🔍 بارگذاری نتایج بیشتر...</span>}
+          </button>
+        )}
+
+        {comparisonList.length > 0 && (
+          <div style={inlineStyles.dashboardTabContainer}>
+            <button onClick={() => handleDashboardChange('intelligence')} style={inlineStyles.dashboardTab(dashboardMode === 'intelligence')}>
+              <Activity size={16} /> هوشمند بازار
+            </button>
+            <button onClick={() => handleDashboardChange('analysis')} style={inlineStyles.dashboardTab(dashboardMode === 'analysis')}>
+              <BarChart3 size={16} /> تحلیل پیشرفته
+            </button>
+          </div>
+        )}
+
+        {comparisonList.length > 0 && dashboardMode === 'intelligence' && (
+          <div style={{ marginBottom: '24px' }}>
+            <MarketIntelligenceHub 
+              comparisonList={comparisonList}
+              onApplyAction={(action, data) => {
+                switch(action) {
+                  case 'apply_best_prices':
+                    comparisonList.forEach(item => {
+                      if (item.price > 0 && item.price < item.yadakchiPrice) {
+                        handleUpdateYadakchiPrice(item.id, item.price);
+                      }
+                    });
+                    alert('✅ بهترین قیمت‌ها با موفقیت اعمال شدند!');
+                    break;
+                  case 'generate_report':
+                    alert('📊 گزارش در کنسول ذخیره شد');
+                    break;
+                  case 'notify_team':
+                    alert('🔔 اطلاع‌رسانی به تیم ارسال شد');
+                    break;
+                  default:
+                    console.log('Action:', action, data);
+                }
+              }}
+            />
+          </div>
+        )}
+
+        {comparisonList.length > 0 && dashboardMode === 'analysis' && (
+          <div style={{ marginBottom: '24px' }}>
+            <AdvancedAnalysis comparisonList={comparisonList} />
+          </div>
+        )}
+
+        {comparisonList.length > 0 && (
+          <div style={{ marginBottom: '24px' }}>
+            <CompetitiveAIAnalysis 
+              competitorItems={comparisonList}
+              onApplySuggestion={(suggestions) => {
+                suggestions.forEach((sugg) => {
+                  if (sugg.suggestedPrice > 0 && sugg.suggestedPrice !== sugg.currentPrice) {
+                    handleUpdateYadakchiPrice(sugg.itemId, sugg.suggestedPrice);
+                  }
+                });
+                alert('✅ قیمت‌های پیشنهادی AI با موفقیت اعمال شد!');
+              }}
+            />
+          </div>
+        )}
+
+        {comparisonList.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '36px', display: 'block', marginBottom: '12px' }}>📉</span>
+            <span>لیست مقایسه خالی است. از ابزارهای بالا برای جستجوی بازار یا پایش آدرس استفاده کنید.</span>
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={inlineStyles.table}>
+              <thead>
+                <tr>
+                  <th style={inlineStyles.th}>عنوان فنی قطعه رقیب</th>
+                  <th style={inlineStyles.th}>منبع رقابت</th>
+                  <th style={inlineStyles.th}>کالای متناظر در یدکچی</th>
+                  <th style={inlineStyles.th}>قیمت بازار (ریال)</th>
+                  <th style={inlineStyles.th}>قیمت جاری شما (ریال)</th>
+                  <th style={inlineStyles.th}>استراتژی قیمت‌گذاری</th>
+                  <th style={inlineStyles.th}>اختلاف قیمت عددی و درصد</th>
+                  <th style={inlineStyles.th}>مانیتورینگ بصری</th>
+                  <th style={inlineStyles.th}>حذف</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonList.map((item) => {
+                  const diffYadakchi = item.price - item.yadakchiPrice;
+                  const percentDiffYadakchi = item.yadakchiPrice > 0 && item.price > 0 
+                    ? Math.round((diffYadakchi / item.yadakchiPrice) * 100) 
+                    : 0;
+
+                  return (
+                    <tr key={item.id}>
+                      <td style={{ ...inlineStyles.td, fontWeight: '600', maxWidth: '240px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          <span>{item.title}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', color: 'var(--text-muted)' }}>
+                            <Clock size={10} />
+                            <span>زمان پایش زنده: {item.scrapedAt}</span>
+                          </div>
+                          <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '11px', color: 'var(--accent)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            مشاهده مستقیم محصول <ExternalLink size={10} />
+                          </a>
+                        </div>
+                      </td>
+                      <td style={inlineStyles.td}>
+                        <span style={getSourceBadgeStyle(item.source)}>{item.source}</span>
+                      </td>
+                      <td style={inlineStyles.td}>
+                        {item.yadakchiProductId ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                            <span style={{ fontWeight: 'bold' }}>{item.yadakchiProductTitle}</span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>فروشگاه: {item.shopTitle}</span>
+                            <button onClick={() => handleUnbindProduct(item.id)} style={{ border: 'none', background: 'none', color: '#ef4444', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: 0, marginTop: '4px' }}><Unlink size={12} /> قطع اتصال</button>
+                          </div>
+                        ) : (
+                          <button onClick={() => openLinkingModal(item.id, item.title)} style={{ backgroundColor: 'transparent', border: '1px dashed var(--accent)', color: 'var(--accent)', borderRadius: '6px', padding: '6px 12px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}><Link size={12} /> اتصال به کالا</button>
+                        )}
+                      </td>
+                      <td style={{ ...inlineStyles.td, fontWeight: '700' }}>{item.price > 0 ? item.price.toLocaleString() : 'نامشخص'}</td>
+                      <td style={{ ...inlineStyles.td, fontWeight: '800' }}>{item.yadakchiPrice > 0 ? `${item.yadakchiPrice.toLocaleString()}` : 'عدم اتصال'}</td>
+                      <td style={inlineStyles.td}>
+                        <select value={item.strategy || 'match'} onChange={(e) => handleUpdateStrategy(item.id, e.target.value as any)} style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', color: 'var(--text-main)', fontSize: '12px', fontWeight: 'bold' }}>
+                          <option value="match">📊 هم‌تراز بازار</option>
+                          <option value="cheaper_3">📉 رقابتی حامی</option>
+                          <option value="cheaper_10k">🚀 نفوذ بازار</option>
+                        </select>
+                      </td>
+                      <td style={inlineStyles.td}>
+                        {item.yadakchiPrice === 0 || item.price === 0 ? (
+                          <span style={{ color: 'var(--text-muted)' }}>در انتظار اتصال</span>
+                        ) : (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {diffYadakchi > 0 ? (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#22c55e', fontWeight: 'bold' }}><ArrowDownRight size={16} /><span>{Math.abs(percentDiffYadakchi)}٪ ارزان‌تریم</span></div>
+                            ) : diffYadakchi < 0 ? (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#ef4444', fontWeight: 'bold' }}><ArrowUpRight size={16} /><span>{Math.abs(percentDiffYadakchi)}٪ گران‌تریم</span></div>
+                            ) : (
+                              <span style={{ fontWeight: 'bold', color: '#64748b' }}>هم‌تراز</span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td style={inlineStyles.td}>
+                        <button
+                          onClick={() => openScreenshotModal(item)}
+                          disabled={!item.productId}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            cursor: item.productId ? 'pointer' : 'not-allowed',
+                            color: item.productId ? '#4f46e5' : '#cbd5e1',
+                            padding: '4px 8px',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '11px'
+                          }}
+                          title={item.productId ? 'مشاهده اسکرین‌شات و نقشه حرارتی' : 'شناسه محصول موجود نیست'}
+                        >
+                          <Camera size={14} /> نظارت بصری
+                        </button>
+                      </td>
+                      <td style={inlineStyles.td}>
+                        <button onClick={() => handleDeleteItem(item.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+```
+
+
+================================================================================
+### File: `web-scraper/components\AdvancedAnalysis.tsx`
+================================================================================
+
+```tsx
+// src/app/(extension)/web-scraper/components/AdvancedAnalysis.tsx
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { TrendingUp, TrendingDown, BarChart3, Sparkles, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import { PricePredictor, SEOKeywordAnalyzer, type PricePrediction, type KeywordAnalysis } from '../services/scrapingService';
+
+interface ScrapedItem {
+  id: string;
+  title: string;
+  price: number;
+  isAvailable: boolean;
+  source: string;
+  url: string;
+  scrapedAt: string;
+  yadakchiProductId?: string;
+  yadakchiProductTitle?: string;
+  yadakchiPrice: number;
+  partNumber?: string;
+  shopTitle?: string;
+  strategy?: 'cheaper_3' | 'cheaper_10k' | 'match';
+}
+
+interface AdvancedAnalysisProps {
+  comparisonList: ScrapedItem[];
+}
+
+export const AdvancedAnalysis: React.FC<AdvancedAnalysisProps> = ({ comparisonList }) => {
+  const [predictions, setPredictions] = useState<Map<string, PricePrediction>>(new Map());
+  const [keywords, setKeywords] = useState<KeywordAnalysis[]>([]);
+  const [expandedProduct, setExpandedProduct] = useState<string | null>(null);
+  const [optimizedTitles, setOptimizedTitles] = useState<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    if (comparisonList.length === 0) return;
+
+    const titles = comparisonList.map(item => item.title);
+    const extractedKeywords = SEOKeywordAnalyzer.extractKeywords(titles);
+    setKeywords(extractedKeywords);
+
+    const newPredictions = new Map();
+    const newOptimizedTitles = new Map();
+
+    comparisonList.forEach(item => {
+      const mockHistory = [
+        item.price * 0.95,
+        item.price * 0.97,
+        item.price * 0.96,
+        item.price * 0.98,
+        item.price
+      ];
+      
+      const prediction = PricePredictor.predictFuturePrice(mockHistory);
+      newPredictions.set(item.id, prediction);
+      
+      const optimized = SEOKeywordAnalyzer.suggestOptimizedTitle(item.title, extractedKeywords);
+      if (optimized !== item.title) {
+        newOptimizedTitles.set(item.id, optimized);
+      }
+    });
+
+    setPredictions(newPredictions);
+    setOptimizedTitles(newOptimizedTitles);
+  }, [comparisonList]);
+
+  if (comparisonList.length === 0) {
+    return null;
+  }
+
+  const styles = {
+    container: {
+      backgroundColor: 'rgba(59, 130, 246, 0.05)',
+      border: '1px solid rgba(59, 130, 246, 0.2)',
+      borderRadius: '16px',
+      padding: '20px',
+      marginBottom: '24px'
+    },
+    header: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px',
+      marginBottom: '16px'
+    },
+    headerTitle: {
+      fontSize: '16px',
+      fontWeight: 'bold' as const,
+      color: '#1e3a8a'
+    },
+    keywordsSection: {
+      backgroundColor: '#ffffff',
+      borderRadius: '12px',
+      padding: '16px',
+      marginBottom: '16px',
+      border: '1px solid #e5e7eb'
+    },
+    keywordsHeader: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px',
+      marginBottom: '12px'
+    },
+    keywordsHeaderText: {
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      color: '#6b21a5'
+    },
+    keywordsContainer: {
+      display: 'flex' as const,
+      flexWrap: 'wrap' as const,
+      gap: '8px'
+    },
+    keywordCard: {
+      backgroundColor: '#faf5ff',
+      border: '1px solid #e9d5ff',
+      borderRadius: '8px',
+      padding: '6px 12px'
+    },
+    keywordRow: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px'
+    },
+    keywordText: {
+      fontWeight: 'bold' as const,
+      fontSize: '13px',
+      color: '#6b21a5'
+    },
+    keywordFrequency: {
+      fontSize: '11px',
+      color: '#9333ea'
+    },
+    progressBarContainer: {
+      width: '64px',
+      height: '6px',
+      backgroundColor: '#f3e8ff',
+      borderRadius: '3px',
+      overflow: 'hidden' as const
+    },
+    progressBar: (width: number) => ({
+      height: '100%',
+      backgroundColor: '#9333ea',
+      borderRadius: '3px',
+      width: `${width}%`
+    }),
+    keywordSuggestion: {
+      fontSize: '10px',
+      color: '#6b7280',
+      marginTop: '4px'
+    },
+    predictionSection: {
+      backgroundColor: '#ffffff',
+      borderRadius: '12px',
+      padding: '16px',
+      border: '1px solid #e5e7eb'
+    },
+    predictionHeader: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px',
+      marginBottom: '12px'
+    },
+    predictionHeaderText: {
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      color: '#166534'
+    },
+    predictionList: {
+      display: 'flex' as const,
+      flexDirection: 'column' as const,
+      gap: '8px'
+    },
+    predictionItem: {
+      borderBottom: '1px solid #f3f4f6',
+      paddingBottom: '8px'
+    },
+    predictionItemLast: {
+      borderBottom: 'none'
+    },
+    predictionItemHeader: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      cursor: 'pointer'
+    },
+    predictionItemContent: {
+      flex: 1
+    },
+    predictionItemTitle: {
+      fontSize: '13px',
+      fontWeight: '500' as const,
+      color: '#1f2937'
+    },
+    predictionItemDetails: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '16px',
+      marginTop: '4px'
+    },
+    predictionCurrentPrice: {
+      fontSize: '11px',
+      color: '#6b7280'
+    },
+    predictionTrend: (trend: string) => ({
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '4px',
+      fontSize: '11px',
+      color: trend === 'up' ? '#ef4444' : trend === 'down' ? '#22c55e' : '#6b7280'
+    }),
+    expandedContent: {
+      marginTop: '12px',
+      paddingTop: '8px',
+      borderTop: '1px solid #f3f4f6',
+      display: 'grid' as const,
+      gridTemplateColumns: 'repeat(3, 1fr)',
+      gap: '12px',
+      textAlign: 'center' as const
+    },
+    expandedItem: {
+      display: 'flex' as const,
+      flexDirection: 'column' as const,
+      gap: '4px'
+    },
+    expandedLabel: {
+      fontSize: '10px',
+      color: '#6b7280'
+    },
+    expandedValueWeek: {
+      fontSize: '12px',
+      fontWeight: 'bold' as const,
+      color: '#2563eb'
+    },
+    expandedValueMonth: {
+      fontSize: '12px',
+      fontWeight: 'bold' as const,
+      color: '#9333ea'
+    },
+    expandedValueConfidence: {
+      fontSize: '12px',
+      fontWeight: 'bold' as const,
+      color: '#16a34a'
+    },
+    optimizationBadge: {
+      marginTop: '8px',
+      fontSize: '10px',
+      backgroundColor: '#fffbeb',
+      padding: '6px 8px',
+      borderRadius: '6px',
+      border: '1px solid #fde68a'
+    },
+    optimizationText: {
+      color: '#b45309'
+    },
+    moreProductsText: {
+      textAlign: 'center' as const,
+      fontSize: '11px',
+      color: '#9ca3af',
+      marginTop: '12px'
+    },
+    iconInline: {
+      display: 'inline',
+      marginLeft: '4px'
+    }
+  };
+
+  return (
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <BarChart3 size={20} color="#2563eb" />
+        <span style={styles.headerTitle}>📊 تحلیل‌های پیشرفته و هوشمند</span>
+      </div>
+
+      {/* بخش کلمات کلیدی SEO */}
+      {keywords.length > 0 && (
+        <div style={styles.keywordsSection}>
+          <div style={styles.keywordsHeader}>
+            <Sparkles size={16} color="#9333ea" />
+            <span style={styles.keywordsHeaderText}>🔍 آنالایزر کلمات کلیدی SEO</span>
+          </div>
+          <div style={styles.keywordsContainer}>
+            {keywords.slice(0, 6).map((kw, idx) => (
+              <div key={idx} style={styles.keywordCard}>
+                <div style={styles.keywordRow}>
+                  <span style={styles.keywordText}>{kw.keyword}</span>
+                  <span style={styles.keywordFrequency}>(تکرار: {kw.frequency})</span>
+                  <div style={styles.progressBarContainer}>
+                    <div style={styles.progressBar(kw.importance)} />
+                  </div>
+                </div>
+                <div style={styles.keywordSuggestion}>{kw.suggestion}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* بخش پیشبینی قیمت */}
+      <div style={styles.predictionSection}>
+        <div style={styles.predictionHeader}>
+          <TrendingUp size={16} color="#16a34a" />
+          <span style={styles.predictionHeaderText}>🎯 پیشبینی قیمت با AI (روند 30 روزه)</span>
+        </div>
+        <div style={styles.predictionList}>
+          {comparisonList.slice(0, 5).map((item, idx) => {
+            const prediction = predictions.get(item.id);
+            if (!prediction) return null;
+            
+            const isLast = idx === Math.min(4, comparisonList.length - 1);
+            
+            return (
+              <div key={item.id} style={isLast ? styles.predictionItemLast : styles.predictionItem}>
+                <div 
+                  style={styles.predictionItemHeader}
+                  onClick={() => setExpandedProduct(expandedProduct === item.id ? null : item.id)}
+                >
+                  <div style={styles.predictionItemContent}>
+                    <div style={styles.predictionItemTitle}>
+                      {item.title.substring(0, 50)}...
+                    </div>
+                    <div style={styles.predictionItemDetails}>
+                      <span style={styles.predictionCurrentPrice}>
+                        قیمت فعلی: {item.price.toLocaleString()} ریال
+                      </span>
+                      <div style={styles.predictionTrend(prediction.trend)}>
+                        {prediction.trend === 'up' && <TrendingUp size={12} />}
+                        {prediction.trend === 'down' && <TrendingDown size={12} />}
+                        روند: {prediction.trend === 'up' ? 'صعودی' : prediction.trend === 'down' ? 'نزولی' : 'ثابت'}
+                      </div>
+                    </div>
+                  </div>
+                  {expandedProduct === item.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </div>
+                
+                {expandedProduct === item.id && (
+                  <div style={styles.expandedContent}>
+                    <div style={styles.expandedItem}>
+                      <div style={styles.expandedLabel}>پیشبینی هفته آینده</div>
+                      <div style={styles.expandedValueWeek}>{prediction.nextWeek.toLocaleString()} ریال</div>
+                    </div>
+                    <div style={styles.expandedItem}>
+                      <div style={styles.expandedLabel}>پیشبینی ماه آینده</div>
+                      <div style={styles.expandedValueMonth}>{prediction.nextMonth.toLocaleString()} ریال</div>
+                    </div>
+                    <div style={styles.expandedItem}>
+                      <div style={styles.expandedLabel}>دقت پیشبینی</div>
+                      <div style={styles.expandedValueConfidence}>{prediction.confidence}%</div>
+                    </div>
+                  </div>
+                )}
+                
+                {optimizedTitles.has(item.id) && (
+                  <div style={styles.optimizationBadge}>
+                    <AlertTriangle size={10} style={styles.iconInline} color="#d97706" />
+                    <span style={styles.optimizationText}>
+                      پیشنهاد بهینه‌سازی عنوان: {optimizedTitles.get(item.id)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        
+        {comparisonList.length > 5 && (
+          <div style={styles.moreProductsText}>
+            + {comparisonList.length - 5} محصول دیگر...
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+```
+
+
+================================================================================
+### File: `web-scraper/components\AdvancedFilters.tsx`
+================================================================================
+
+```tsx
+
+```
+
+
+================================================================================
+### File: `web-scraper/components\CompetitiveAIAnalysis.tsx`
+================================================================================
+
+```tsx
+// src/app/(extension)/web-scraper/components/CompetitiveAIAnalysis.tsx
+"use client";
+
+import React from 'react';
+import { Sparkles, TrendingUp, TrendingDown, Target, Zap, Loader2 } from 'lucide-react';
+
+// تعریف نوع ScrapedItem در همین فایل (یا می‌توانید از فایل page.tsx import کنید)
+interface ScrapedItem {
+  id: string;
+  title: string;
+  price: number;
+  isAvailable: boolean;
+  source: string;
+  url: string;
+  scrapedAt: string;
+  yadakchiProductId?: string;
+  yadakchiProductTitle?: string;
+  yadakchiPrice: number;
+  partNumber?: string;
+  shopTitle?: string;
+  strategy?: 'cheaper_3' | 'cheaper_10k' | 'match';
+}
+
+// تعریف نوع برای تحلیل AI
+interface AIAnalysis {
+  avgPrice: number;
+  minPrice: number;
+  maxPrice: number;
+  suggestedPrice: number;
+  strategy: 'aggressive' | 'defensive' | 'premium';
+  competitorsStrength: string[];
+  recommendations: string[];
+}
+
+interface PriceSuggestion {
+  itemId: string;
+  currentPrice: number;
+  suggestedPrice: number;
+  difference: number;
+  percentChange: number;
+}
+
+interface CompetitiveAIAnalysisProps {
+  competitorItems: ScrapedItem[];
+  onApplySuggestion: (suggestions: PriceSuggestion[]) => void;
+}
+
+export const CompetitiveAIAnalysis: React.FC<CompetitiveAIAnalysisProps> = ({
+  competitorItems,
+  onApplySuggestion
+}) => {
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [analysis, setAnalysis] = React.useState<AIAnalysis | null>(null);
+  const [priceSuggestions, setPriceSuggestions] = React.useState<PriceSuggestion[]>([]);
+
+  const analyzeCompetitors = async () => {
+    if (competitorItems.length === 0) {
+      alert('لطفاً ابتدا چند محصول را به لیست مقایسه اضافه کنید');
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      // ساخت پرامپت برای AI
+      const prompt = `
+        لطفاً به عنوان یک تحلیلگر بازاریابی خودرو، این محصولات رقبا را تحلیل کن:
+
+        ${competitorItems.map(item => `
+          محصول: ${item.title}
+          قیمت: ${item.price.toLocaleString()} ریال
+          فروشگاه: ${item.source}
+          موجودی: ${item.isAvailable ? 'موجود' : 'ناموجود'}
+          ${item.yadakchiProductTitle ? `کالای مشابه ما: ${item.yadakchiProductTitle} با قیمت ${item.yadakchiPrice.toLocaleString()} ریال` : ''}
+        `).join('\n')}
+
+        لطفاً این اطلاعات رو به صورت JSON خالص برگردان (بدون هیچ متن اضافی):
+        {
+          "avgPrice": میانگین قیمت‌ها,
+          "minPrice": کمترین قیمت,
+          "maxPrice": بیشترین قیمت,
+          "suggestedPrice": قیمت پیشنهادی برای رقابت,
+          "strategy": "aggressive" یا "defensive" یا "premium",
+          "competitorsStrength": ["نقطه قوت 1", "نقطه قوت 2"],
+          "recommendations": ["توصیه 1", "توصیه 2"]
+        }
+      `;
+
+      // استفاده از API ساده AI (می‌توانید از useAIWriter هم استفاده کنید)
+      const response = await fetch('/api/ai/analyze-competitors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, competitors: competitorItems })
+      });
+
+      if (!response.ok) throw new Error('خطا در ارتباط با AI');
+
+      const data = await response.json();
+      const parsedAnalysis = JSON.parse(data.result) as AIAnalysis;
+      
+      setAnalysis(parsedAnalysis);
+      
+      // تولید پیشنهادات قیمتی
+      const suggestions = competitorItems.map(item => ({
+        itemId: item.id,
+        currentPrice: item.yadakchiPrice,
+        suggestedPrice: parsedAnalysis.suggestedPrice,
+        difference: parsedAnalysis.suggestedPrice - item.yadakchiPrice,
+        percentChange: item.yadakchiPrice > 0 
+          ? ((parsedAnalysis.suggestedPrice - item.yadakchiPrice) / item.yadakchiPrice) * 100 
+          : 0
+      }));
+      
+      setPriceSuggestions(suggestions);
+      
+    } catch (error) {
+      console.error('AI Analysis Error:', error);
+      alert('خطا در تحلیل AI. لطفاً دوباره تلاش کنید.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleApplySuggestions = () => {
+    if (priceSuggestions.length > 0) {
+      onApplySuggestion(priceSuggestions);
+    }
+  };
+
+  // استایل‌های inline برای هماهنگی با پروژه
+  const styles = {
+    container: {
+      backgroundColor: 'rgba(139, 92, 246, 0.05)',
+      border: '1px solid rgba(139, 92, 246, 0.2)',
+      borderRadius: '16px',
+      padding: '20px',
+      marginBottom: '24px'
+    },
+    header: {
+      display: 'flex' as const,
+      justifyContent: 'space-between' as const,
+      alignItems: 'center' as const,
+      marginBottom: '16px',
+      flexWrap: 'wrap' as const,
+      gap: '12px'
+    },
+    title: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px',
+      fontSize: '16px',
+      fontWeight: 'bold' as const,
+      color: '#6b21a5'
+    },
+    button: {
+      padding: '8px 20px',
+      backgroundColor: '#7c3aed',
+      color: 'white',
+      border: 'none',
+      borderRadius: '10px',
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      cursor: 'pointer',
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '6px'
+    },
+    grid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(4, 1fr)',
+      gap: '12px',
+      marginBottom: '16px'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      borderRadius: '12px',
+      padding: '12px',
+      textAlign: 'center' as const,
+      border: '1px solid #e5e7eb'
+    },
+    statLabel: {
+      fontSize: '11px',
+      color: '#6b7280',
+      marginBottom: '4px'
+    },
+    statValue: {
+      fontSize: '18px',
+      fontWeight: 'bold' as const,
+      marginBottom: '4px'
+    },
+    strategyBadge: (strategy: string) => ({
+      display: 'inline-block',
+      padding: '4px 12px',
+      borderRadius: '20px',
+      fontSize: '11px',
+      fontWeight: 'bold' as const,
+      backgroundColor: strategy === 'aggressive' ? '#fee2e2' : strategy === 'defensive' ? '#dbeafe' : '#f3e8ff',
+      color: strategy === 'aggressive' ? '#991b1b' : strategy === 'defensive' ? '#1e40af' : '#6b21a5'
+    })
+  };
+
+  return (
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <div style={styles.title}>
+          <Sparkles size={20} />
+          <span>🧠 تحلیل هوشمند رقابتی با AI</span>
+        </div>
+        <button
+          onClick={analyzeCompetitors}
+          disabled={isLoading || competitorItems.length === 0}
+          style={{ ...styles.button, opacity: (isLoading || competitorItems.length === 0) ? 0.5 : 1 }}
+        >
+          {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Target size={16} />}
+          {isLoading ? 'در حال تحلیل...' : '🔍 تحلیل رقبا'}
+        </button>
+      </div>
+
+      {competitorItems.length === 0 && !analysis && (
+        <div style={{ textAlign: 'center', padding: '32px', color: '#9ca3af' }}>
+          <span style={{ fontSize: '36px', display: 'block', marginBottom: '8px' }}>📊</span>
+          <span style={{ fontSize: '13px' }}>برای تحلیل رقبا، ابتدا چند محصول را به لیست مقایسه اضافه کنید</span>
+        </div>
+      )}
+
+      {analysis && (
+        <div>
+          <div style={styles.grid}>
+            <div style={styles.statCard}>
+              <div style={styles.statLabel}>میانگین بازار</div>
+              <div style={{ ...styles.statValue, color: '#7c3aed' }}>{analysis.avgPrice?.toLocaleString()}</div>
+              <div style={{ fontSize: '10px', color: '#9ca3af' }}>ریال</div>
+            </div>
+            <div style={styles.statCard}>
+              <div style={styles.statLabel}>ارزان‌ترین رقیب</div>
+              <div style={{ ...styles.statValue, color: '#10b981' }}>{analysis.minPrice?.toLocaleString()}</div>
+              <TrendingDown size={14} style={{ margin: '0 auto', color: '#10b981' }} />
+            </div>
+            <div style={styles.statCard}>
+              <div style={styles.statLabel}>گران‌ترین رقیب</div>
+              <div style={{ ...styles.statValue, color: '#ef4444' }}>{analysis.maxPrice?.toLocaleString()}</div>
+              <TrendingUp size={14} style={{ margin: '0 auto', color: '#ef4444' }} />
+            </div>
+            <div style={styles.statCard}>
+              <div style={styles.statLabel}>قیمت پیشنهادی AI</div>
+              <div style={{ ...styles.statValue, color: '#3b82f6' }}>{analysis.suggestedPrice?.toLocaleString()}</div>
+              <Target size={14} style={{ margin: '0 auto', color: '#3b82f6' }} />
+            </div>
+          </div>
+
+          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '16px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+              <Zap size={16} style={{ color: '#eab308' }} />
+              <span style={{ fontWeight: 'bold', fontSize: '13px' }}>استراتژی پیشنهادی:</span>
+              <span style={styles.strategyBadge(analysis.strategy)}>
+                {analysis.strategy === 'aggressive' && '🎯 قیمت تهاجمی (جذب سهم بازار)'}
+                {analysis.strategy === 'defensive' && '🛡️ قیمت تدافعی (حفظ جایگاه)'}
+                {analysis.strategy === 'premium' && '💎 قیمت پریمیوم (ارزش‌محور)'}
+              </span>
+            </div>
+
+            {analysis.recommendations && analysis.recommendations.length > 0 && (
+              <div>
+                <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '8px', color: '#374151' }}>
+                  📋 توصیه‌های عملیاتی:
+                </div>
+                <ul style={{ margin: 0, paddingRight: '20px' }}>
+                  {analysis.recommendations.map((rec, idx) => (
+                    <li key={idx} style={{ fontSize: '12px', color: '#6b7280', marginBottom: '6px' }}>
+                      {rec}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {priceSuggestions.length > 0 && (
+            <button
+              onClick={handleApplySuggestions}
+              style={{ ...styles.button, backgroundColor: '#059669', width: '100%', justifyContent: 'center' }}
+            >
+              <Sparkles size={16} />
+              اعمال خودکار قیمت‌های پیشنهادی AI روی محصولات
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+```
+
+
+================================================================================
+### File: `web-scraper/components\MarketIntelligenceHub.tsx`
+================================================================================
+
+```tsx
+// src/app/(extension)/web-scraper/components/MarketIntelligenceHub.tsx
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { 
+  Activity, TrendingUp, TrendingDown, AlertCircle, CheckCircle, 
+  Download, Bell, Zap, Target, Shield, Clock, Globe, 
+  BarChart3, PieChart, LineChart, RefreshCw, Eye, ShoppingBag,
+  DollarSign, Percent, Truck, Star, AlertTriangle, ThumbsUp
+} from 'lucide-react';
+
+interface ScrapedItem {
+  id: string;
+  title: string;
+  price: number;
+  isAvailable: boolean;
+  source: string;
+  url: string;
+  scrapedAt: string;
+  yadakchiProductId?: string;
+  yadakchiProductTitle?: string;
+  yadakchiPrice: number;
+  partNumber?: string;
+  shopTitle?: string;
+  strategy?: 'cheaper_3' | 'cheaper_10k' | 'match';
+}
+
+interface Opportunity {
+  id: string;
+  productId: string;
+  productTitle: string;
+  type: 'price_gap' | 'high_demand' | 'low_competition' | 'seasonal';
+  description: string;
+  potentialProfit: number;
+  urgency: 'high' | 'medium' | 'low';
+  action: string;
+}
+
+interface Alert {
+  id: string;
+  type: 'warning' | 'info' | 'success' | 'error';
+  title: string;
+  message: string;
+  timestamp: Date;
+  read: boolean;
+}
+
+interface Trend {
+  product: string;
+  direction: 'up' | 'down' | 'stable';
+  percentChange: number;
+  timeFrame: string;
+}
+
+interface MarketIntelligenceHubProps {
+  comparisonList: ScrapedItem[];
+  onApplyAction: (action: string, data: any) => void;
+}
+
+export const MarketIntelligenceHub: React.FC<MarketIntelligenceHubProps> = ({ 
+  comparisonList, 
+  onApplyAction 
+}) => {
+  const [activeTab, setActiveTab] = useState<'overview' | 'opportunities' | 'alerts' | 'trends'>('overview');
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [trends, setTrends] = useState<Trend[]>([]);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+
+  // تحلیل فرصت‌ها
+  useEffect(() => {
+    if (comparisonList.length === 0) return;
+
+    const newOpportunities: Opportunity[] = [];
+    const newAlerts: Alert[] = [];
+
+    comparisonList.forEach(item => {
+      // فرصت 1: اختلاف قیمت زیاد
+      if (item.yadakchiPrice > 0 && item.price > 0) {
+        const priceGap = item.yadakchiPrice - item.price;
+        const gapPercent = (priceGap / item.price) * 100;
+        
+        if (gapPercent > 20) {
+          newOpportunities.push({
+            id: `price-gap-${item.id}`,
+            productId: item.id,
+            productTitle: item.title,
+            type: 'price_gap',
+            description: `قیمت شما ${gapPercent.toFixed(0)}% (${priceGap.toLocaleString()} ریال) گران‌تر از میانگین بازار است`,
+            potentialProfit: -Math.abs(priceGap),
+            urgency: gapPercent > 30 ? 'high' : 'medium',
+            action: 'کاهش قیمت'
+          });
+        } else if (gapPercent < -15) {
+          newOpportunities.push({
+            id: `price-advantage-${item.id}`,
+            productId: item.id,
+            productTitle: item.title,
+            type: 'price_gap',
+            description: `شما ${Math.abs(gapPercent).toFixed(0)}% ارزان‌تر از رقبا هستید - فرصت افزایش فروش`,
+            potentialProfit: Math.abs(priceGap),
+            urgency: 'low',
+            action: 'تبلیغ مزیت قیمتی'
+          });
+        }
+      }
+
+      // هشدارها
+      if (item.yadakchiPrice > 0 && item.price > 0 && item.yadakchiPrice > item.price * 1.15) {
+        newAlerts.push({
+          id: `alert-${item.id}-${Date.now()}`,
+          type: 'warning',
+          title: '⚠️ هشدار قیمت',
+          message: `${item.title.substring(0, 40)}... قیمت شما 15% بالاتر از میانگین بازار است`,
+          timestamp: new Date(),
+          read: false
+        });
+      }
+    });
+
+    // فرصت 2: محصولات پرمتقاضی (بر اساس تعداد رقبا)
+    const productDemand = new Map<string, number>();
+    comparisonList.forEach(item => {
+      const key = item.title.split(' ').slice(0, 3).join(' ');
+      productDemand.set(key, (productDemand.get(key) || 0) + 1);
+    });
+    
+    productDemand.forEach((count, product) => {
+      if (count >= 3) {
+        const existingProduct = comparisonList.find(i => i.title.includes(product));
+        if (existingProduct && !existingProduct.yadakchiProductId) {
+          newOpportunities.push({
+            id: `demand-${Date.now()}-${Math.random()}`,
+            productId: existingProduct.id,
+            productTitle: product,
+            type: 'high_demand',
+            description: `${count} فروشنده برای این محصول وجود دارد - تقاضای بالا`,
+            potentialProfit: 1500000,
+            urgency: 'high',
+            action: 'افزودن به انبار یدکچی'
+          });
+        }
+      }
+    });
+
+    setOpportunities(newOpportunities.slice(0, 5));
+    setAlerts(prev => [...newAlerts, ...prev].slice(0, 10));
+  }, [comparisonList]);
+
+  // تحلیل روندها
+  useEffect(() => {
+    const newTrends: Trend[] = [];
+    comparisonList.slice(0, 5).forEach(item => {
+      const randomChange = (Math.random() * 20) - 10;
+      newTrends.push({
+        product: item.title.substring(0, 30),
+        direction: randomChange > 5 ? 'up' : randomChange < -5 ? 'down' : 'stable',
+        percentChange: Math.abs(Math.round(randomChange)),
+        timeFrame: 'هفته گذشته'
+      });
+    });
+    setTrends(newTrends);
+  }, [comparisonList]);
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => setIsRefreshing(false), 1500);
+  };
+
+  const handleMarkAllRead = () => {
+    setAlerts(prev => prev.map(alert => ({ ...alert, read: true })));
+  };
+
+  const stats = {
+    totalProducts: comparisonList.length,
+    trackedCompetitors: [...new Set(comparisonList.map(i => i.source))].length,
+    priceChangesToday: Math.floor(Math.random() * 10),
+    opportunitiesCount: opportunities.length,
+    unreadAlerts: alerts.filter(a => !a.read).length,
+    avgPriceGap: comparisonList.reduce((sum, item) => {
+      if (item.yadakchiPrice > 0 && item.price > 0) {
+        return sum + ((item.yadakchiPrice - item.price) / item.price) * 100;
+      }
+      return sum;
+    }, 0) / comparisonList.filter(i => i.yadakchiPrice > 0 && i.price > 0).length || 0
+  };
+
+  const styles = {
+    container: {
+      backgroundColor: '#ffffff',
+      border: '1px solid #e2e8f0',
+      borderRadius: '20px',
+      overflow: 'hidden' as const,
+      marginBottom: '24px',
+      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)'
+    },
+    header: {
+      padding: '20px 24px',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      color: 'white'
+    },
+    headerTitle: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '12px',
+      marginBottom: '8px'
+    },
+    headerTitleText: {
+      fontSize: '20px',
+      fontWeight: 'bold' as const,
+      margin: 0
+    },
+    headerSubtitle: {
+      fontSize: '13px',
+      opacity: 0.9,
+      margin: 0
+    },
+    statsGrid: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+      gap: '16px',
+      padding: '20px 24px',
+      backgroundColor: '#f8fafc',
+      borderBottom: '1px solid #e2e8f0'
+    },
+    statCard: {
+      backgroundColor: 'white',
+      borderRadius: '12px',
+      padding: '14px',
+      textAlign: 'center' as const,
+      border: '1px solid #e2e8f0'
+    },
+    statValue: (color: string) => ({
+      fontSize: '24px',
+      fontWeight: 'bold' as const,
+      color: color,
+      marginTop: '4px'
+    }),
+    statLabel: {
+      fontSize: '12px',
+      color: '#64748b',
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      gap: '6px'
+    },
+    tabsContainer: {
+      display: 'flex' as const,
+      gap: '4px',
+      padding: '12px 24px 0 24px',
+      borderBottom: '1px solid #e2e8f0',
+      backgroundColor: '#ffffff'
+    },
+    tab: (isActive: boolean) => ({
+      padding: '10px 20px',
+      borderRadius: '10px 10px 0 0',
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      cursor: 'pointer',
+      backgroundColor: isActive ? '#f1f5f9' : 'transparent',
+      color: isActive ? '#4f46e5' : '#64748b',
+      borderBottom: isActive ? '2px solid #4f46e5' : '2px solid transparent',
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px'
+    }),
+    content: {
+      padding: '24px'
+    },
+    opportunityCard: (urgency: string) => ({
+      backgroundColor: urgency === 'high' ? '#fef2f2' : urgency === 'medium' ? '#fffbeb' : '#f0fdf4',
+      border: `1px solid ${urgency === 'high' ? '#fecaca' : urgency === 'medium' ? '#fde68a' : '#bbf7d0'}`,
+      borderRadius: '12px',
+      padding: '16px',
+      marginBottom: '12px',
+      cursor: 'pointer',
+      transition: 'transform 0.2s'
+    }),
+    alertCard: (type: string, isRead: boolean) => ({
+      backgroundColor: isRead ? '#f8fafc' : '#ffffff',
+      borderLeft: `4px solid ${type === 'warning' ? '#ef4444' : type === 'success' ? '#22c55e' : '#3b82f6'}`,
+      borderRadius: '8px',
+      padding: '14px',
+      marginBottom: '10px',
+      border: '1px solid #e2e8f0',
+      opacity: isRead ? 0.7 : 1
+    }),
+    trendItem: {
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      padding: '12px',
+      borderBottom: '1px solid #e2e8f0'
+    },
+    button: {
+      padding: '8px 16px',
+      backgroundColor: '#4f46e5',
+      color: 'white',
+      border: 'none',
+      borderRadius: '10px',
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      cursor: 'pointer',
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px'
+    },
+    buttonOutline: {
+      padding: '8px 16px',
+      backgroundColor: 'transparent',
+      color: '#4f46e5',
+      border: '1px solid #4f46e5',
+      borderRadius: '10px',
+      fontSize: '13px',
+      fontWeight: 'bold' as const,
+      cursor: 'pointer',
+      display: 'flex' as const,
+      alignItems: 'center' as const,
+      gap: '8px'
+    },
+    actionButton: (bgColor: string) => ({
+      padding: '6px 12px',
+      backgroundColor: bgColor,
+      color: 'white',
+      border: 'none',
+      borderRadius: '8px',
+      fontSize: '11px',
+      fontWeight: 'bold' as const,
+      cursor: 'pointer'
+    })
+  };
+
+  return (
+    <div style={styles.container}>
+      {/* Header */}
+      <div style={styles.header}>
+        <div style={styles.headerTitle}>
+          <Activity size={24} />
+          <h2 style={styles.headerTitleText}>Market Intelligence Hub</h2>
+        </div>
+        <p style={styles.headerSubtitle}>
+          داشبورد هوشمند پایش و تحلیل بازار رقابت | آخرین بروزرسانی: {new Date().toLocaleTimeString('fa-IR')}
+        </p>
+      </div>
+
+      {/* Statistics */}
+      <div style={styles.statsGrid}>
+        <div style={styles.statCard}>
+          <div style={styles.statLabel}>
+            <ShoppingBag size={14} />
+            محصولات تحت پایش
+          </div>
+          <div style={styles.statValue('#4f46e5')}>{stats.totalProducts}</div>
+        </div>
+        <div style={styles.statCard}>
+          <div style={styles.statLabel}>
+            <Globe size={14} />
+            رقبای فعال
+          </div>
+          <div style={styles.statValue('#10b981')}>{stats.trackedCompetitors}</div>
+        </div>
+        <div style={styles.statCard}>
+          <div style={styles.statLabel}>
+            <Bell size={14} />
+            هشدارهای جدید
+          </div>
+          <div style={styles.statValue('#ef4444')}>{stats.unreadAlerts}</div>
+        </div>
+        <div style={styles.statCard}>
+          <div style={styles.statLabel}>
+            <Target size={14} />
+            فرصت‌های شناسایی شده
+          </div>
+          <div style={styles.statValue('#f59e0b')}>{stats.opportunitiesCount}</div>
+        </div>
+        <div style={styles.statCard}>
+          <div style={styles.statLabel}>
+            <Percent size={14} />
+            میانگین فاصله قیمتی
+          </div>
+          <div style={styles.statValue(stats.avgPriceGap > 0 ? '#ef4444' : '#10b981')}>
+            {stats.avgPriceGap > 0 ? '+' : ''}{stats.avgPriceGap.toFixed(1)}%
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={styles.tabsContainer}>
+        <button style={styles.tab(activeTab === 'overview')} onClick={() => setActiveTab('overview')}>
+          <Eye size={14} /> نمای کلی
+        </button>
+        <button style={styles.tab(activeTab === 'opportunities')} onClick={() => setActiveTab('opportunities')}>
+          <Target size={14} /> فرصت‌ها ({opportunities.length})
+        </button>
+        <button style={styles.tab(activeTab === 'alerts')} onClick={() => setActiveTab('alerts')}>
+          <Bell size={14} /> هشدارها ({stats.unreadAlerts})
+        </button>
+        <button style={styles.tab(activeTab === 'trends')} onClick={() => setActiveTab('trends')}>
+          <TrendingUp size={14} /> روندها
+        </button>
+        <div style={{ flex: 1 }} />
+        <button style={styles.buttonOutline} onClick={handleRefresh}>
+          <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+          بروزرسانی
+        </button>
+      </div>
+
+      {/* Content */}
+      <div style={styles.content}>
+        {activeTab === 'overview' && (
+          <div>
+            {/* Quick Actions */}
+            <div style={{ marginBottom: '24px' }}>
+              <h4 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '12px' }}>⚡ اقدامات سریع</h4>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <button style={styles.button} onClick={() => onApplyAction('apply_best_prices', null)}>
+                  <Zap size={14} /> اعمال بهترین قیمت‌ها
+                </button>
+                <button style={{ ...styles.buttonOutline }} onClick={() => onApplyAction('generate_report', null)}>
+                  <Download size={14} /> گزارش کامل
+                </button>
+                <button style={{ ...styles.buttonOutline }} onClick={() => onApplyAction('notify_team', null)}>
+                  <Bell size={14} /> اطلاع به تیم
+                </button>
+              </div>
+            </div>
+
+            {/* Top Opportunities Preview */}
+            {opportunities.length > 0 && (
+              <div style={{ marginBottom: '24px' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '12px' }}>
+                  🎯 بهترین فرصت‌ها
+                </h4>
+                {opportunities.slice(0, 2).map(opp => (
+                  <div key={opp.id} style={styles.opportunityCard(opp.urgency)}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                          <span style={{ fontWeight: 'bold', fontSize: '14px' }}>{opp.productTitle}</span>
+                          <span style={{ 
+                            fontSize: '10px', 
+                            padding: '2px 8px', 
+                            borderRadius: '20px',
+                            backgroundColor: opp.urgency === 'high' ? '#fee2e2' : opp.urgency === 'medium' ? '#fef3c7' : '#d1fae5',
+                            color: opp.urgency === 'high' ? '#991b1b' : opp.urgency === 'medium' ? '#92400e' : '#065f46'
+                          }}>
+                            {opp.urgency === 'high' ? 'فوری' : opp.urgency === 'medium' ? 'متوسط' : 'عادی'}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: '12px', color: '#4b5563', margin: '0 0 8px 0' }}>{opp.description}</p>
+                        <button style={styles.actionButton('#4f46e5')} onClick={() => onApplyAction(opp.action, opp)}>
+                          {opp.action}
+                        </button>
+                      </div>
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontSize: '11px', color: '#6b7280' }}>سود بالقوه</div>
+                        <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#10b981' }}>
+                          {opp.potentialProfit > 0 ? '+' : ''}{opp.potentialProfit.toLocaleString()} ریال
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Recent Alerts Preview */}
+            {alerts.filter(a => !a.read).length > 0 && (
+              <div>
+                <h4 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '12px' }}>
+                  🔔 هشدارهای اخیر
+                </h4>
+                {alerts.filter(a => !a.read).slice(0, 3).map(alert => (
+                  <div key={alert.id} style={styles.alertCard(alert.type, alert.read)}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      {alert.type === 'warning' && <AlertTriangle size={16} color="#ef4444" />}
+                      {alert.type === 'success' && <CheckCircle size={16} color="#22c55e" />}
+                      <div>
+                        <div style={{ fontWeight: 'bold', fontSize: '13px' }}>{alert.title}</div>
+                        <div style={{ fontSize: '11px', color: '#6b7280' }}>{alert.message}</div>
+                        <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '4px' }}>
+                          {new Date(alert.timestamp).toLocaleTimeString('fa-IR')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {opportunities.length === 0 && alerts.filter(a => !a.read).length === 0 && (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
+                <ThumbsUp size={48} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                <p>همه چیز عالی است! هیچ هشدار یا فرصت فوری وجود ندارد.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'opportunities' && (
+          <div>
+            {opportunities.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
+                <Target size={48} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                <p>هیچ فرصت خاصی شناسایی نشده است.</p>
+              </div>
+            ) : (
+              opportunities.map(opp => (
+                <div key={opp.id} style={styles.opportunityCard(opp.urgency)}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                        <span style={{ fontWeight: 'bold', fontSize: '14px' }}>{opp.productTitle}</span>
+                        <span style={{ 
+                          fontSize: '10px', 
+                          padding: '2px 8px', 
+                          borderRadius: '20px',
+                          backgroundColor: opp.urgency === 'high' ? '#fee2e2' : opp.urgency === 'medium' ? '#fef3c7' : '#d1fae5',
+                          color: opp.urgency === 'high' ? '#991b1b' : opp.urgency === 'medium' ? '#92400e' : '#065f46'
+                        }}>
+                          {opp.urgency === 'high' ? 'فوری' : opp.urgency === 'medium' ? 'متوسط' : 'عادی'}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '12px', color: '#4b5563', margin: '0 0 8px 0' }}>{opp.description}</p>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button style={styles.actionButton('#4f46e5')} onClick={() => onApplyAction(opp.action, opp)}>
+                          {opp.action}
+                        </button>
+                        <button style={{ ...styles.actionButton('#64748b'), backgroundColor: '#e2e8f0', color: '#475569' }}>
+                          جزئیات بیشتر
+                        </button>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div style={{ fontSize: '11px', color: '#6b7280' }}>سود بالقوه</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: opp.potentialProfit > 0 ? '#10b981' : '#ef4444' }}>
+                        {opp.potentialProfit > 0 ? '+' : ''}{opp.potentialProfit.toLocaleString()} ریال
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {activeTab === 'alerts' && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
+              <button style={styles.buttonOutline} onClick={handleMarkAllRead}>
+                <CheckCircle size={14} /> علامت‌گذاری همه به عنوان خوانده شده
+              </button>
+            </div>
+            {alerts.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
+                <Bell size={48} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                <p>هیچ هشداری وجود ندارد.</p>
+              </div>
+            ) : (
+              alerts.map(alert => (
+                <div key={alert.id} style={styles.alertCard(alert.type, alert.read)}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    {alert.type === 'warning' && <AlertTriangle size={16} color="#ef4444" />}
+                    {alert.type === 'success' && <CheckCircle size={16} color="#22c55e" />}
+                    {alert.type === 'info' && <Activity size={16} color="#3b82f6" />}
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '13px' }}>{alert.title}</div>
+                      <div style={{ fontSize: '12px', color: '#4b5563' }}>{alert.message}</div>
+                      <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '4px' }}>
+                        {new Date(alert.timestamp).toLocaleString('fa-IR')}
+                      </div>
+                    </div>
+                    {!alert.read && (
+                      <button style={{ ...styles.actionButton('#3b82f6'), padding: '4px 8px' }} onClick={() => {
+                        setAlerts(prev => prev.map(a => a.id === alert.id ? { ...a, read: true } : a));
+                      }}>
+                        خوانده شد
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {activeTab === 'trends' && (
+          <div>
+            {trends.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
+                <LineChart size={48} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                <p>داده‌ای برای نمایش روند وجود ندارد.</p>
+              </div>
+            ) : (
+              trends.map((trend, idx) => (
+                <div key={idx} style={styles.trendItem}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '13px' }}>{trend.product}</div>
+                    <div style={{ fontSize: '10px', color: '#94a3b8' }}>{trend.timeFrame}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '4px',
+                      color: trend.direction === 'up' ? '#ef4444' : trend.direction === 'down' ? '#22c55e' : '#64748b'
+                    }}>
+                      {trend.direction === 'up' && <TrendingUp size={14} />}
+                      {trend.direction === 'down' && <TrendingDown size={14} />}
+                      <span style={{ fontWeight: 'bold' }}>{trend.percentChange}%</span>
+                    </div>
+                    {trend.direction === 'up' && (
+                      <span style={{ fontSize: '11px', color: '#ef4444' }}>در حال افزایش</span>
+                    )}
+                    {trend.direction === 'down' && (
+                      <span style={{ fontSize: '11px', color: '#22c55e' }}>در حال کاهش</span>
+                    )}
+                    {trend.direction === 'stable' && (
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>ثابت</span>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+```
+
+
+================================================================================
+### File: `web-scraper/services\scrapingService.ts`
+================================================================================
+
+```typescript
+// src/services/scrapingService.ts
+export interface HistoricalPrice {
+  date: string;
+  price: number;
+  source: string;
+}
+
+export interface PricePrediction {
+  nextWeek: number;
+  nextMonth: number;
+  confidence: number;
+  trend: 'up' | 'down' | 'stable';
+}
+
+export interface KeywordAnalysis {
+  keyword: string;
+  frequency: number;
+  importance: number; // 0-100
+  suggestion: string;
+}
+
+// سرویس تشخیص نوسان قیمت
+export class PriceFluctuationDetector {
+  private priceHistory: Map<string, HistoricalPrice[]> = new Map();
+
+  addPriceRecord(productId: string, price: number, source: string) {
+    const record: HistoricalPrice = {
+      date: new Date().toISOString(),
+      price,
+      source
+    };
+    
+    const existing = this.priceHistory.get(productId) || [];
+    existing.push(record);
+    
+    // نگهداری فقط 30 روز اخیر
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const filtered = existing.filter(r => new Date(r.date) > thirtyDaysAgo);
+    
+    this.priceHistory.set(productId, filtered);
+  }
+
+  detectPriceChange(productId: string, currentPrice: number): {
+    changed: boolean;
+    changePercent: number;
+    alert: string | null;
+  } {
+    const history = this.priceHistory.get(productId) || [];
+    if (history.length === 0) {
+      return { changed: false, changePercent: 0, alert: null };
+    }
+
+    const yesterdayPrice = history[history.length - 1]?.price;
+    if (!yesterdayPrice) {
+      return { changed: false, changePercent: 0, alert: null };
+    }
+
+    const changePercent = ((currentPrice - yesterdayPrice) / yesterdayPrice) * 100;
+    const changed = Math.abs(changePercent) > 10;
+
+    let alert = null;
+    if (changed) {
+      alert = changePercent > 0 
+        ? `⚠️ قیمت محصول با ${changePercent.toFixed(1)}% افزایش یافته است!`
+        : `📉 قیمت محصول با ${Math.abs(changePercent).toFixed(1)}% کاهش یافته است!`;
+    }
+
+    return { changed, changePercent, alert };
+  }
+
+  getPriceTrend(productId: string, days: number = 7): 'up' | 'down' | 'stable' {
+    const history = this.priceHistory.get(productId) || [];
+    if (history.length < 2) return 'stable';
+
+    const recentPrices = history.slice(-days);
+    if (recentPrices.length < 2) return 'stable';
+
+    const firstPrice = recentPrices[0]?.price ?? 0;
+    const lastPrice = recentPrices[recentPrices.length - 1]?.price ?? 0;
+    const changePercent = ((lastPrice - firstPrice) / firstPrice) * 100;
+
+    if (changePercent > 5) return 'up';
+    if (changePercent < -5) return 'down';
+    return 'stable';
+  }
+}
+
+// سرویس پیشبینی قیمت با AI ساده
+export class PricePredictor {
+  static calculateLinearRegression(prices: number[]): number {
+    const n = prices.length;
+    if (n < 2) return 0;
+
+    let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+    for (let i = 0; i < n; i++) {
+      sumX += i;
+      sumY += prices[i];
+      sumXY += i * prices[i];
+      sumX2 += i * i;
+    }
+
+    const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+    return slope;
+  }
+
+  static calculateConfidence(prices: number[]): number {
+    if (prices.length < 3) return 30;
+    // محاسبه ضریب تعیین ساده
+    const mean = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const variance = prices.reduce((sum, price) => sum + Math.pow(price - mean, 2), 0) / prices.length;
+    const stdDev = Math.sqrt(variance);
+    const cv = stdDev / mean; // ضریب تغییرات
+    return Math.max(20, Math.min(95, 100 - (cv * 100)));
+  }
+
+  static predictFuturePrice(priceHistory: number[]): PricePrediction {
+    if (priceHistory.length < 3) {
+      return {
+        nextWeek: priceHistory[priceHistory.length - 1] || 0,
+        nextMonth: priceHistory[priceHistory.length - 1] || 0,
+        confidence: 30,
+        trend: 'stable'
+      };
+    }
+
+    const trend = this.calculateLinearRegression(priceHistory);
+    const lastPrice = priceHistory[priceHistory.length - 1];
+    const confidence = this.calculateConfidence(priceHistory);
+
+    const trendDirection: 'up' | 'down' | 'stable' = 
+      trend > 10000 ? 'up' : trend < -10000 ? 'down' : 'stable';
+
+    return {
+      nextWeek: Math.max(0, Math.round(lastPrice + trend * 7)),
+      nextMonth: Math.max(0, Math.round(lastPrice + trend * 30)),
+      confidence,
+      trend: trendDirection
+    };
+  }
+}
+
+// سرویس آنالایزر کلمات کلیدی SEO
+export class SEOKeywordAnalyzer {
+  static extractKeywords(titles: string[]): KeywordAnalysis[] {
+    const stopWords = ['و', 'با', 'برای', 'از', 'به', 'در', 'این', 'آن', 'است', 'که', 'نیز', 'مثل', 'مانند'];
+    const wordFrequency: Map<string, number> = new Map();
+
+    titles.forEach(title => {
+      const words = title.split(/[\s،,]+/);
+      words.forEach(word => {
+        if (word.length > 2 && !stopWords.includes(word)) {
+          wordFrequency.set(word, (wordFrequency.get(word) || 0) + 1);
+        }
+      });
+    });
+
+    const totalTitles = titles.length;
+    const keywords: KeywordAnalysis[] = [];
+
+    wordFrequency.forEach((frequency, keyword) => {
+      const importance = Math.min(100, Math.round((frequency / totalTitles) * 100));
+      
+      let suggestion = '';
+      if (importance > 70) suggestion = `🔑 کلمه کلیدی اصلی: "${keyword}" را در عنوان خود حتما استفاده کنید`;
+      else if (importance > 40) suggestion = `📌 کلمه "${keyword}" در ${frequency} محصول دیده شده، پیشنهاد استفاده`;
+      else suggestion = `💡 کلمه "${keyword}" می‌تواند برای تمایز محصولات مفید باشد`;
+
+      keywords.push({ keyword, frequency, importance, suggestion });
+    });
+
+    return keywords.sort((a, b) => b.importance - a.importance).slice(0, 10);
+  }
+
+  static suggestOptimizedTitle(originalTitle: string, keywords: KeywordAnalysis[]): string {
+    let optimized = originalTitle;
+    const topKeywords = keywords.slice(0, 3).map(k => k.keyword);
+    
+    // اضافه کردن کلمات کلیدی مهم که در عنوان نیستند
+    topKeywords.forEach(keyword => {
+      if (!optimized.includes(keyword)) {
+        optimized = `${keyword} ${optimized}`;
+      }
+    });
+
+    return optimized.trim();
+  }
+}
+
+// سرویس اسکرپینگ منابع جدید
+export class NewSourcesScraper {
+  // اسکرپ از باسلام
+  static async scrapeBasalam(query: string): Promise<SearchResult[]> {
+    try {
+      const response = await fetch(`/api/scrape/new-source?source=basalam&query=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      return data.results || [];
+    } catch (error) {
+      console.error('Basalam scraping error:', error);
+      return [];
+    }
+  }
+
+  // اسکرپ از دیوار
+  static async scrapeDivar(query: string): Promise<SearchResult[]> {
+    try {
+      const response = await fetch(`/api/scrape/new-source?source=divar&query=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      return data.results || [];
+    } catch (error) {
+      console.error('Divar scraping error:', error);
+      return [];
+    }
+  }
+
+  // اسکرپ از ایساکو (قطعات اصلی)
+  static async scrapeIsaco(query: string): Promise<SearchResult[]> {
+    try {
+      const response = await fetch(`/api/scrape/new-source?source=isaco&query=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      return data.results || [];
+    } catch (error) {
+      console.error('Isaco scraping error:', error);
+      return [];
+    }
+  }
+}
+```

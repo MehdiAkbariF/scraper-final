@@ -1,0 +1,47 @@
+# پایتون و فایل‌های کامپایل شده کش
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# محیط‌های مجازی محلی (Virtual Environments)
+venv/
+env/
+ENV/
+.venv/
+.env
+
+# فایل‌های گزارش و لاگ‌ها (بسیار مهم)
+logs/
+*.log
+
+# دایرکتوری‌های موقت خروجی استخراج داده‌ها (بسیار مهم)
+output/
+project_snapshot.txt
+data_entry_snapshot.txt
+project_prompt.txt
+project_tree.json
+
+# تنظیمات ادیتورها و IDEها
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
